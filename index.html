@@ -59,7 +59,7 @@ label span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 <header class="wrap">
   <div class="top">
     <h1>Wealth <em>Ledger</em></h1>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><div id="whoB" role="group" aria-label="Whose money"><button type="button" id="who" aria-haspopup="dialog">Me</button><button type="button" id="famBtn" hidden>Family</button></div><button type="button" id="eye" aria-pressed="false">Hide amounts</button><button type="button" id="lockBtn" hidden>Fingerprint lock: off</button><button type="button" id="signOut" hidden>Sign out</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><div id="whoB" role="group" aria-label="Whose money"><button type="button" id="who" aria-haspopup="dialog">Me</button><button type="button" id="famBtn" hidden>Family</button></div><button type="button" id="eye" aria-pressed="true">Show amounts</button><button type="button" id="lockBtn" hidden>Fingerprint lock: off</button><button type="button" id="signOut" hidden>Sign out</button></div>
   </div>
   <div id="status">Connecting to your saved data…</div>
   <div class="hero" data-tab="home">
@@ -717,7 +717,8 @@ const chains={};
 
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>{const x=Number(v);return isFinite(x)?x:0};
-let HIDE=false;try{HIDE=localStorage.getItem('wl_hide')==='1'}catch(_){}
+/* Amounts start hidden every time the app opens. Only switching person keeps them showing. */
+let HIDE=true;try{HIDE=!(Date.now()-(+sessionStorage.getItem('wl_show')||0)<8000);sessionStorage.removeItem('wl_show');localStorage.removeItem('wl_hide')}catch(_){}
 const inr=v=>HIDE?'₹••••':(v<0?'−':'')+'₹'+Math.round(Math.abs(v)).toLocaleString('en-IN');
 const cr=v=>{if(HIDE)return '₹••••';const a=Math.abs(v),s=v<0?'−':'';if(a>=1e7)return s+'₹'+(a/1e7).toFixed(a>=1e9?0:2)+' Cr';if(a>=1e5)return s+'₹'+(a/1e5).toFixed(2)+' L';return s+'₹'+Math.round(a).toLocaleString('en-IN')};
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -1320,7 +1321,9 @@ function renderOverview(){
   const h=life('home');if(h.st==='buy')G.push({y:n(h.year)||yNow()+5,n:'Home',p:null,s:'Counted in your FIRE plan'+(h.year?'':'. Year assumed, set yours'),a:cr(n(h.price))+' today'});
   $('ovG').innerHTML=G.length?G.sort((a,b)=>a.y-b.y).map(g=>`<div class="gr"><div class="l"><b>${esc(g.n||'Goal')}</b><span>${g.y}</span></div>${g.p===null?'':`<div class="bar"><i style="width:${g.p.toFixed(1)}%"></i></div>`}<p><span class="${g.c||''}">${esc(g.s)}</span>${g.a?' · '+esc(g.a):''}</p></div>`).join(''):'<p class="note">No goals yet.</p>';
 }
-$('eye').addEventListener('click',()=>{HIDE=!HIDE;try{localStorage.setItem('wl_hide',HIDE?'1':'0')}catch(_){}rows.forEach((_,id)=>fillRow(id));renderAll()});
+$('eye').addEventListener('click',()=>{HIDE=!HIDE;rows.forEach((_,id)=>fillRow(id));renderAll()});
+/* Phones resume rather than reopen: hide again after 5 minutes away. */
+{let away=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)away=Date.now();else if(away&&!HIDE&&Date.now()-away>300000)$('eye').click()})}
 $('attMore').addEventListener('click',()=>{attAll=!attAll;renderOverview()});
 $('chg').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;wfK=+b.dataset.w;renderOverview();$('chg').querySelector(`[data-w="${wfK}"]`).focus({preventScroll:true})});
 $('chSel').addEventListener('change',e=>{chPick=e.target.value;renderOverview()});
@@ -1349,7 +1352,7 @@ async function goPerson(p,v='home',to=''){
   if(p===PID){$('ppl').classList.remove('on');show(v);try{history.replaceState(null,'','#'+v)}catch(_){}jump();return}
   if(document.activeElement)document.activeElement.blur();status('Switching…');await new Promise(r=>setTimeout(r,750));for(let k=0;k<40&&PEND;k++)await new Promise(r=>setTimeout(r,200));
   if(PEND){status('Still saving. Try switching again in a moment.');closePeople();return}
-  lsSet('wl_prof',p||null);try{sessionStorage.setItem('wl_sw',Date.now());if(to)sessionStorage.setItem('wl_to',to);history.replaceState(null,'','#'+v)}catch(_){}handOver();location.reload()}
+  lsSet('wl_prof',p||null);try{sessionStorage.setItem('wl_sw',Date.now());if(to)sessionStorage.setItem('wl_to',to);history.replaceState(null,'','#'+v)}catch(_){}if(!HIDE)try{sessionStorage.setItem('wl_show',Date.now())}catch(_){}handOver();location.reload()}
 $('who').addEventListener('click',openPeople);$('pplX').addEventListener('click',closePeople);$('ppl').addEventListener('keydown',e=>{if(e.key==='Escape')closePeople()});$('ppl').addEventListener('click',e=>{if(e.target===$('ppl'))closePeople()});
 $('pplL').addEventListener('click',e=>{const b=e.target.closest('.pr');if(!b)return;if('fy'in b.dataset){closePeople();show('family');try{history.replaceState(null,'','#family')}catch(_){}}else goPerson(b.dataset.p)});
 $('pfW').addEventListener('change',pfFill);
