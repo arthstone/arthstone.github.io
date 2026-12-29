@@ -59,7 +59,7 @@ label span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 <header class="wrap">
   <div class="top">
     <h1>Wealth <em>Ledger</em></h1>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" id="eye" aria-pressed="false">Hide amounts</button><button type="button" id="lockBtn" hidden>Fingerprint lock: off</button><button type="button" id="signOut" hidden>Sign out</button></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><div id="whoB" role="group" aria-label="Whose money"><button type="button" id="who" aria-haspopup="dialog">Me</button><button type="button" id="famBtn" hidden>Family</button></div><button type="button" id="eye" aria-pressed="false">Hide amounts</button><button type="button" id="lockBtn" hidden>Fingerprint lock: off</button><button type="button" id="signOut" hidden>Sign out</button></div>
   </div>
   <div id="status">Connecting to your saved data…</div>
   <div class="hero" data-tab="home">
@@ -81,7 +81,8 @@ label span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
 </header>
 
 <style>
-body:not([data-view=home]) [data-tab=home],body:not([data-view=plan]) [data-tab=plan],body:not([data-view=goals]) [data-tab=goals],body:not([data-view=holdings]) [data-tab=holdings],body:not([data-view=history]) [data-tab=history],body:not([data-view=invest]) [data-tab=invest]{display:none!important}
+body:not([data-view=home]) [data-tab=home],body:not([data-view=plan]) [data-tab=plan],body:not([data-view=goals]) [data-tab=goals],body:not([data-view=holdings]) [data-tab=holdings],body:not([data-view=history]) [data-tab=history],body:not([data-view=invest]) [data-tab=invest],body:not([data-view=family]) [data-tab=family]{display:none!important}
+body.nofire :is(.tabs a[data-v=plan],#pthCard,.ringbox,#wizBtn,#gap,#ms,#msT,.fireOnly){display:none!important}body.nofire .xs{grid-template-columns:minmax(0,1fr)}body.nofire #chgCard{grid-column:1/-1}body:not(.nofire) .noFireOnly{display:none!important}
 .tabs{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .tabs div{max-width:1180px;margin:0 auto;padding:0 18px;display:flex;gap:4px}
 .tabs a{display:flex;align-items:center;gap:8px;padding:12px 14px;min-height:48px;color:var(--mute);text-decoration:none;font-weight:500;border-bottom:2px solid transparent}
@@ -311,10 +312,11 @@ h3.sub{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:34px 0
 .yb b{font-weight:600;color:var(--ink)}
 </style>
 <section id="invest" data-tab="invest">
-  <h2>Investment plan</h2>
-  <p class="lede">See how safe your money is, choose the mix you want, and see where each month's money would go. You choose the mix. This page doesn't recommend one.</p>
+  <h2 class="fireOnly">Investment plan</h2><h2 class="noFireOnly">Safety</h2>
+  <p class="lede noFireOnly">See how safe this money is and how much is within reach.</p>
+  <p class="lede fireOnly">See how safe your money is, choose the mix you want, and see where each month's money would go. You choose the mix. This page doesn't recommend one.</p>
   <div class="ig">
-    <div class="icol">
+    <div class="icol fireOnly">
       <div class="pcard"><h3>Your target mix</h3><p class="note" style="margin:4px 0 12px">Growth is shares, funds and NPS. Steady is everything else.</p>
         <label class="sl"><div>Growth share<b id="ivMixV"></b></div><input type="range" id="ivMix" min="0" max="100" step="1"></label>
         <label class="sl"><div>Get there over<b id="ivYrsV"></b></div><input type="range" id="ivYrs" min="1" max="15" step="1"></label>
@@ -325,7 +327,7 @@ h3.sub{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:34px 0
     </div>
     <div class="icol">
       <div class="pcard"><h3>Safety check</h3><p class="note" style="margin:4px 0 10px">Bank deposits are insured up to ₹5 lakh per person in each bank, interest included. Bonds and society deposits aren’t.</p><div id="ivSafe"></div><div id="ivRows"></div></div>
-      <div class="pcard"><h3>Cash within reach</h3><div id="ivCash"></div></div>
+      <div class="pcard"><h3>Cash within reach</h3><div id="ivCash"></div><label class="noFireOnly" style="display:block;margin-top:12px"><span class="note">Monthly spending (₹)</span><input type="number" id="nfExp" inputmode="decimal" min="0" step="1000"></label></div>
     </div>
   </div>
   <p class="note">These are calculations from your numbers, not financial advice. For what to buy or sell, speak to a SEBI-registered investment adviser.</p>
@@ -333,7 +335,8 @@ h3.sub{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:34px 0
 
 <section id="milestones" data-tab="goals">
   <h2>Milestones</h2>
-  <p class="lede">Answer a few questions and the planner builds your milestones in the order a planner would tackle them: protection first, then an emergency fund, then your goals, then financial independence.</p>
+  <p class="lede noFireOnly">Add what this money is for, and see what it takes each month.</p>
+  <p class="lede fireOnly">Answer a few questions and the planner builds your milestones in the order a planner would tackle them: protection first, then an emergency fund, then your goals, then financial independence.</p>
   <div class="mhead">
     <button type="button" class="pri" id="wizBtn">Plan my milestones</button>
     <button type="button" id="addMs">+ Add a goal</button>
@@ -343,7 +346,7 @@ h3.sub{font-family:'Fraunces',serif;font-weight:600;font-size:21px;margin:34px 0
     <div><div class="say">To stay on schedule for everything, invest about</div><div class="big2 num" id="gapTot">—</div><div class="say" id="gapVs"></div></div>
     <div><div class="stack" id="gapBar"></div><div class="keys" id="gapKeys"></div></div>
   </div>
-  <h3 class="sub">Wealth markers</h3>
+  <h3 class="sub" id="msT">Wealth markers</h3>
   <div class="ms" id="ms"></div>
 </section>
 
@@ -384,7 +387,7 @@ body.hide input[type=number]{filter:blur(7px)}
 #ringArc{transition:stroke-dasharray .7s ease}.og .bar i,.wf i{transition:width .4s ease,height .4s ease,bottom .4s ease}
 .pt1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:center;margin-top:12px}
 @media(max-width:820px){.pt1{grid-template-columns:minmax(0,1fr);gap:14px}}
-#pthCard,#dueCard,#fam{scroll-margin-top:64px}#pthBox{position:relative;touch-action:pan-y;cursor:crosshair}#pth{display:block;width:100%;height:270px;overflow:visible}
+#pthCard,#dueCard,#fam{scroll-margin-top:64px}.og [hidden]{display:none!important}#pthBox{position:relative;touch-action:pan-y;cursor:crosshair}#pth{display:block;width:100%;height:270px;overflow:visible}
 #pthBox:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}
 #pthTip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.22)}#pthTip b{display:block;font-size:16px}
 #pthTip span{color:var(--mute)}
@@ -437,11 +440,11 @@ body.hide input[type=number]{filter:blur(7px)}
         <div class="t" id="fireSub"></div>
       </div>
     </div>
-    <div class="pcard"><div class="phead"><h2 class="ot">What changed</h2><select id="chSel" aria-label="Compare with"></select></div><div id="chg"></div></div>
+    <div class="pcard" id="chgCard"><div class="phead"><h2 class="ot">What changed</h2><select id="chSel" aria-label="Compare with"></select></div><div id="chg"></div></div>
     <div class="pcard"><h2 class="ot">How spread out you are</h2>
       <div class="seg lens" role="group" aria-label="View by" id="lens"><button type="button" data-l="type">Type</button><button type="button" data-l="risk">Risk</button><button type="button" data-l="plat">Platform</button><button type="button" data-l="reach">Access</button></div>
       <p class="say2" id="tmSay" aria-live="polite"></p><div id="tm"></div><div class="tk" id="alloc"></div></div>
-    <div class="pcard"><div class="phead"><h2 class="ot">Gain or loss</h2><div class="seg" role="group" aria-label="Show gains in" id="dvU"><button type="button" data-u="r">₹</button><button type="button" data-u="p">%</button></div></div><div class="dv" id="dv"></div></div>
+    <div class="pcard"><div class="phead"><h2 class="ot">Gain or loss</h2><div class="seg" role="group" aria-label="Show gains in" id="dvU"><button type="button" data-u="r">₹</button><button type="button" data-u="p">%</button><button type="button" data-u="b">Bubbles</button></div></div><div class="dv" id="dv"></div></div>
     <div class="pcard wide" id="dueCard"><div class="phead"><h2 class="ot">Coming due</h2><button type="button" class="qb" id="dueAdd" aria-expanded="false">Add a maturity date</button></div>
       <form id="dueF" hidden><label><span>Holding</span><select id="dueH"></select></label><label><span>Matures on</span><input type="date" id="dueD" required></label><label><span>Amount you’ll get (₹)</span><input type="number" id="dueA" inputmode="decimal" min="1" step="any" required></label><label><span>Bank or issuer (optional)</span><input type="text" id="dueN" maxlength="60"></label><button type="submit" class="pri">Add</button></form>
       <div id="due"></div></div>
@@ -503,6 +506,52 @@ body.hide input[type=number]{filter:blur(7px)}
 #fam .fr{border-top:1px solid var(--line)}#fam summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;min-height:52px;align-items:center;font-size:15px}#fam summary::-webkit-details-marker{display:none}#fam summary span:last-child{font-size:14px;color:var(--mute)}
 #famT{width:100%;min-height:180px;display:none;margin-top:12px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px}
 </style>
+<style>
+.fmh{font-size:clamp(46px,9vw,76px);margin:4px 0}.fmr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;width:100%;text-align:start}.fmr:first-child{border-top:0}.fmr b{font-weight:600}.fmr .bar,.fmr .stk{grid-column:1/-1;height:10px}.fmr small{font-size:14px;color:var(--mute)}.fmr small:last-child{text-align:end}
+.fmr .stk{border-radius:5px;overflow:hidden;background:var(--line)}.fk{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mute);margin:10px 0 2px}.fk[hidden]{display:none}.fk i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.fyc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;margin-top:18px}.fyc button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;align-items:center;text-align:start;padding:12px;border-radius:12px}.fyc button[aria-pressed=true]{border-color:var(--gold);outline:1px solid var(--gold)}.fyc svg{width:42px;height:42px;grid-row:span 2}.fyc b{font-weight:600;font-size:15px;line-height:1.25}.fyc span{font-size:14px;color:var(--mute)}.fyc circle{transition:stroke-dasharray .6s}
+@media(max-width:560px){.fyc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#fyC{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:18px 32px;align-items:center}@media(max-width:640px){#fyC{grid-template-columns:minmax(0,1fr)}}
+.wfl{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px}.wfl button{aspect-ratio:1;min-height:0;padding:0;border:0;border-radius:5px;transition:opacity .25s,transform .25s}.wfl .on{transform:scale(1.06)}
+.wll{display:grid}.wll button{display:grid;grid-template-columns:14px 4em minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:8px 0;font-size:15px}.wll button:first-child{border-top:0}.wll i{width:14px;height:14px;border-radius:4px}.wll b{font-weight:600}.wll .num{color:var(--mute);font-size:14px}.wll [aria-pressed=true]{color:var(--gold)}
+.bub{display:block;width:100%;overflow:visible}.bub g{cursor:pointer;transition:opacity .25s}.bub text{pointer-events:none}
+.sr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.sr div{grid-column:1/-1;display:flex;height:14px;background:var(--line);border-radius:4px;overflow:hidden}.sr i{transition:width .25s}.sr .x{background:repeating-linear-gradient(45deg,var(--down) 0 4px,transparent 4px 7px)}.sr small{font-size:14px;color:var(--mute)}
+:is(.fmr,.sr,.shx summary)>.num{justify-self:end;text-align:end}
+.hc{display:grid;gap:6px 8px;align-items:center;font-size:14px}.hc .n{text-align:center;font-weight:600;line-height:1.2;font-size:13px}.hc button{display:grid;place-items:center;padding:4px;min-height:52px;border-radius:10px;background:transparent}.hc button[aria-pressed=true]{border-color:var(--ink)}.hc svg{width:44px;height:44px}
+.shx{border-top:1px solid var(--line)}.shx summary{cursor:pointer;list-style:none;padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.shx summary::-webkit-details-marker{display:none}.shx summary small{font-size:14px;color:var(--mute)}.shx summary small:last-child{text-align:end}
+.spl{display:grid;gap:10px;padding:4px 0 16px}.spl .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end}.spl label span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}.spl .lft{font-size:14px;margin:0}
+.shr{grid-column:1/-1}
+</style>
+<style>
+.lab svg{display:block;width:100%;overflow:visible}.lab .fyc svg,.lab .hc svg{width:42px}.lab .say2{min-height:3em}
+.crb{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}.crb button{min-height:36px;padding:4px 12px;font-size:14px;border-radius:18px;background:transparent}.crb button:last-child{border-color:var(--gold)}
+#lz path{cursor:pointer;stroke:var(--panel);stroke-width:1.5}#lz text,#lg text{pointer-events:none}.zl{display:grid;margin-top:8px}.zl button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:10px;align-items:center;text-align:start;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;font-size:15px;padding:6px 0}.zl button:first-child{border-top:0}.zl i{width:12px;height:12px;border-radius:3px}.zl .num{color:var(--mute);font-size:14px}
+.tmr{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:center;margin-top:6px}.tmr input,.lab .whatif input{accent-color:var(--gold)}.tmr input{padding:0;border:0;background:transparent}
+.rc{display:grid;gap:8px;margin-top:10px}.rc div{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}.rc i{display:block;height:18px;border-radius:4px;min-width:2px}.rc b{text-align:end;font-weight:500}
+.mc{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px;margin-top:12px}.mc>button{padding:6px;border-radius:10px;background:transparent;border-color:transparent;text-align:start;display:grid;align-content:start}.mc>button[aria-pressed=true]{border-color:var(--gold)}.mc b{font-size:13px;font-weight:600;display:flex;justify-content:space-between}.mc .g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:5px}.mc u{aspect-ratio:1;border-radius:3px;background:color-mix(in srgb,var(--line) 60%,transparent)}.mc u.o{background:none}.mc u.t{outline:1.5px solid var(--ink)}
+</style>
+<style>
+.fold{padding:0}.fold>summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 12px;gap:4px 12px;align-items:center;min-height:60px;padding:12px 16px}.fold>summary::-webkit-details-marker{display:none}.fold>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}.fold[open]>summary::after{transform:rotate(-135deg)}.fold>summary span{font-size:14px;color:var(--mute);text-align:end}.fold>div{padding:0 16px 16px}
+.wfl button{font-size:12px;font-weight:600;line-height:1}
+#whoB{display:flex}#whoB button{border-radius:0;font-weight:600}#whoB button:first-child{border-radius:8px 0 0 8px}#whoB button:last-child{border-radius:0 8px 8px 0;border-left:0}#whoB button:only-child{border-radius:8px}#whoB [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#14110A)}#whoB #who[aria-pressed=true]::after{border-color:currentColor}
+</style>
+<section id="family" class="lab" data-tab="family">
+  <div class="k note" id="fyH0">Family net worth</div><div class="big num fmh" id="fyN"></div><div class="note" id="fyS" style="font-size:15px"></div>
+  <div class="fyc" id="fyM" role="group" aria-label="Show one member or everyone"></div>
+  <div class="og" style="margin-top:14px">
+    <div class="pcard wide"><div class="phead"><h2 class="ot">Needs attention</h2><span class="note" id="fyAn" style="margin:0"></span></div><div id="fyA"></div><button type="button" class="qb" id="fyAm" hidden></button></div>
+    <div class="pcard wide"><div class="phead"><h2 class="ot">Where the money is</h2><div class="seg" role="group" aria-label="Chart" id="fyV"><button type="button" data-v2="c">₹100 view</button><button type="button" data-v2="d">Dive in</button></div></div>
+      <div id="fyVc"><div class="phead" style="margin-top:10px"><span class="note" style="margin:0">Group by</span><div class="seg" role="group" aria-label="Group by" id="fyL"><button type="button" data-l="type">Type</button><button type="button" data-l="risk">Risk</button><button type="button" data-l="reach">Access</button></div></div><p class="say2" id="fyW" aria-live="polite"></p><div id="fyC"></div></div>
+      <div id="fyVd"><div class="crb" id="lzC"></div><p class="say2" id="lzS" aria-live="polite"></p><div class="pt1" style="align-items:center"><svg id="lz" viewBox="-150 -150 300 300" style="max-width:400px;margin:0 auto" aria-hidden="true"></svg><div class="zl" id="lzL"></div></div><p class="note">Tap a slice to go inside. Tap the middle to come back out.</p></div></div>
+    <div class="pcard wide" id="fyCal"><h2 class="ot">Money calendar</h2><p class="note" style="margin:4px 0 0">Coloured days are when money comes back. Tap a month.</p><p class="say2" id="lcS" aria-live="polite"></p><div class="mc" id="lc"></div><div id="lcL"></div></div>
+    <div class="pcard wide"><h2 class="ot">Time machine</h2><p class="note" style="margin:4px 0 0">Press Play and watch the family’s money grow.</p><p class="say2" id="ltS" aria-live="polite"></p><svg id="lt" aria-hidden="true"></svg><div class="tmr"><button type="button" class="pri" id="ltP">Play</button><input type="range" id="ltY" min="0" max="20" step="1" value="10" aria-label="Years from now"></div><div class="rc" id="ltR"></div>
+      <div class="whatif" style="margin-top:14px"><label><div><span>Shares, funds and NPS grow</span><b class="num" id="ltAV"></b></div><input type="range" id="ltA" min="0" max="15" step=".5" value="8"></label><label><div><span>FDs, bonds, PF and cash earn</span><b class="num" id="ltBV"></b></div><input type="range" id="ltB" min="2" max="10" step=".5" value="6.5"></label><button type="button" class="sw" id="ltI" aria-pressed="true"><i aria-hidden="true"></i><span><b>Keep investing every month</b><small id="ltIs"></small></span></button></div><p class="note">An estimate with steady returns, before tax. It leaves out home and car purchases. Gold and property are assumed to grow 6% a year.</p></div>
+    <details class="pcard fold wide"><summary><h2 class="ot">If markets fall</h2><span id="stT"></span></summary><div><div class="chT down" id="stN"></div><p class="note" id="stS" style="margin:4px 0 10px" aria-live="polite"></p>
+      <div class="whatif"><label><div><span>Shares and funds fall</span><b class="num" id="stAV"></b></div><input type="range" id="stA" min="0" max="60" step="5" value="30"></label><label><div><span>Gold and silver fall</span><b class="num" id="stBV"></b></div><input type="range" id="stB" min="0" max="40" step="5" value="10"></label></div><div id="stR"></div></div></details>
+    <details class="pcard fold wide"><summary><h2 class="ot">Health check</h2><span id="hcT"></span></summary><div><p class="say2" id="hcS" aria-live="polite"></p><div class="hc" id="hc"></div></div></details>
+    <details class="pcard fold wide" id="shBox"><summary><h2 class="ot">Shared investments</h2><span id="shT"></span></summary><div><div class="phead"><p class="note" style="margin:4px 0 8px;flex:1">Each one is saved once. Everyone sees only their part, and the family total counts it once.</p><button type="button" class="qb" id="shAdd">Add shared investment</button></div><div id="fyH"></div></div></details>
+  </div>
+</section>
 <section id="fam" data-tab="holdings">
   <h2>Family file</h2>
   <p class="lede">So the people who matter can find everything if you can’t help them. Don’t write passwords, PINs or full account numbers here.</p>
@@ -584,6 +633,15 @@ body.hide input[type=number]{filter:blur(7px)}
   </div>
   <div class="nf"><button type="button" id="nReset">Reset</button><button type="button" class="pri" id="nSave">Save as my target</button></div>
 </div></div>
+<style>
+#who{border-color:var(--gold);font-weight:600;display:flex;align-items:center;gap:8px}#who::after{content:"";width:8px;height:8px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:translateY(-2px) rotate(45deg)}
+#ppl{position:fixed;inset:0;z-index:49;background:rgba(5,8,12,.6);display:none;align-items:center;justify-content:center;padding:14px}#ppl.on{display:flex}#ppl .nh .r1{grid-template-columns:minmax(0,1fr) auto}#ppl .nb{grid-template-rows:auto minmax(0,1fr)}
+@media(max-width:820px){#ppl{align-items:flex-end;padding:0}}
+.pr{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:start;min-height:64px;border-radius:12px;background:transparent}.pr[aria-current=true]{border-color:var(--gold);outline:1px solid var(--gold)}.pr i,.mdot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:600;color:#fff}.pr b{display:block;font-weight:600}.pr span{font-size:14px;color:var(--mute)}
+.pf{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}.pf .ck{display:flex;gap:10px;align-items:center;min-height:44px}.pf .ck input{width:22px;height:22px;min-height:22px}
+</style>
+<div id="ppl" role="dialog" aria-modal="true" aria-labelledby="pplT"><div class="nb"><div class="nh"><div class="r1"><h3 id="pplT">Whose money?</h3><button type="button" id="pplX" aria-label="Close">✕</button></div></div>
+  <div class="nc"><div id="pplL" style="display:grid;gap:10px"></div><details class="how"><summary>Add or rename a member</summary><form class="pf" id="pplF"><label><span class="note">Who</span><select id="pfW"></select></label><label><span class="note">Name</span><input type="text" id="pfN" maxlength="30" required></label><label class="ck"><input type="checkbox" id="pfR"><span>Use FIRE planning for this person</span></label><button type="submit" class="pri">Save member</button></form></details></div></div></div>
 <style>
 #imp{position:fixed;inset:0;z-index:49;background:rgba(5,8,12,.6);display:none;align-items:center;justify-content:center;padding:14px}#imp.on{display:flex}
 #imp .nh .r1{grid-template-columns:minmax(0,1fr) auto}#imp .nf{grid-template-columns:1fr 2fr}
@@ -1076,15 +1134,25 @@ function renderAlloc(){
 }
 $('lens').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lens=b.dataset.l;tmC='';renderAlloc()}});
 for(const id of['tm','alloc'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;tmC=tmC===k?'':k;renderAlloc();if(id==='alloc')$('alloc').querySelector(`[data-c="${CSS.escape(k)}"]`)?.focus({preventScroll:true})});
+/* bubbles: size is value, left to right is loss to gain */
+function drawBubbles(){
+  const L=[...H].map(([id,h])=>({id,n:h.name||'Untitled',v:n(h.current),g:n(h.invested)?(n(h.current)-n(h.invested))/n(h.invested)*100:0})).filter(b=>b.v>0).sort((a,b)=>b.v-a.v);if(!L.length){$('dv').innerHTML='<p class="note">No holdings yet.</p>';return}
+  const W=$('dv').clientWidth||320,nar=W<500,Rm=nar?44:56,lo=-30,hi=50,X=g=>Rm*.75+(W-Rm*1.5)*(Math.max(lo,Math.min(hi,g))-lo)/(hi-lo),put=[];
+  for(const b of L){b.r=Math.max(7,Math.sqrt(b.v/L[0].v)*Rm);b.x=Math.max(b.r,Math.min(W-b.r,X(b.g)));b.y=0;for(let d=0;d<900;d+=3){const c=[d,-d].find(y=>put.every(o=>(o.x-b.x)**2+(o.y-y)**2>=(o.r+b.r+2)**2));if(c!==undefined){b.y=c;break}}put.push(b)}
+  const t0=Math.min(...put.map(b=>b.y-b.r)),b0=Math.max(...put.map(b=>b.y+b.r)),Hh=b0-t0+58,oy=30-t0,s=L.find(b=>b.id===dvId),up=L.filter(b=>b.g>.05).length,dn=L.filter(b=>b.g<-.05).length;
+  const lb=b=>{const fit=Math.floor(b.r*2/8.2);if(b.n.length<=fit)return b.n;let a='';for(const w of b.n.split(' ')){const t=(a+' '+w).trim();if(t.length>fit)break;a=t}return a||b.n.slice(0,Math.max(1,fit-1))+'…'};
+  $('dv').innerHTML=`<p class="say2" style="margin:0 0 6px">${s?`<b>${esc(s.n)}: ${esc(cr(s.v))}, ${s.g>=0?'up':'down'} ${Math.abs(s.g).toFixed(1)}%.</b>`:`<b>${up} of ${L.length} growing, ${dn} losing.</b><br>Bigger bubble, more money. Tap one to see it.`}</p><svg class="bub" viewBox="0 0 ${W} ${Hh}" style="height:${Hh}px" role="img" aria-label="One bubble for each holding. Further right means a bigger gain."><line x1="${X(0)}" x2="${X(0)}" y1="22" y2="${Hh-24}" stroke="var(--mute)" stroke-dasharray="3 4"/><text x="${X(0)}" y="14" text-anchor="middle" font-size="13" fill="var(--mute)">No gain or loss</text><text x="0" y="${Hh-4}" font-size="13" font-weight="600" fill="var(--down)">← Losing</text><text x="${W}" y="${Hh-4}" text-anchor="end" font-size="13" font-weight="600" fill="var(--up)">Growing, 50% or more →</text>${put.map(b=>`<g data-id="${esc(b.id)}" opacity="${s&&s!==b?.35:1}"><circle cx="${b.x}" cy="${b.y+oy}" r="${Math.max(16,b.r)}" fill="transparent"/><circle cx="${b.x}" cy="${b.y+oy}" r="${b.r}" fill="var(${b.g>.05?'--up':b.g<-.05?'--down':'--mute'})" fill-opacity=".8" stroke="${s===b?'var(--ink)':'var(--panel)'}" stroke-width="${s===b?3:1.5}"/>${b.r>=26?`<text x="${b.x}" y="${b.y+oy}" text-anchor="middle" font-size="12" font-weight="600" fill="#fff" stroke="#0007" stroke-width="2.5" paint-order="stroke">${esc(lb(b))}</text><text x="${b.x}" y="${b.y+oy+15}" text-anchor="middle" font-size="12" fill="#fff" stroke="#0007" stroke-width="2.5" paint-order="stroke">${b.g>=0?'+':'−'}${Math.abs(b.g).toFixed(0)}%</text>`:''}</g>`).join('')}</svg>`;
+}
 /* gain or loss by holding */
 let dvUnit='r',dvId='';
 function renderGains(){
   document.querySelectorAll('#dvU button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.u===dvUnit));
+  if(dvUnit==='b'){drawBubbles();return}
   const L=[...H].map(([id,h])=>{const g=n(h.current)-n(h.invested);return{id,h,g,v:dvUnit==='r'?g:n(h.invested)?g/n(h.invested)*100:0}}).filter(q=>Math.round(q.g)!==0).sort((a,b)=>b.v-a.v);
   const hi=Math.max(0,...L.map(q=>q.v)),lo=Math.min(0,...L.map(q=>q.v)),sp=hi-lo||1,z=-lo/sp*100,flat=H.size-L.length;
   $('dv').innerHTML=L.length?L.map(q=>{const w=Math.abs(q.v)/sp*100,up=q.v>=0;return `<button type="button" data-id="${esc(q.id)}" aria-expanded="${dvId===q.id}"><span class="l"><span>${esc(q.h.name||'Untitled')}</span><b class="num">${up?'+':'−'}${dvUnit==='r'?esc(cr(Math.abs(q.g))):Math.abs(q.v).toFixed(1)+'%'}</b></span><span class="x" style="--z:${z}%"><i style="left:${up?z:z-w}%;width:${w}%;background:var(${up?'--up':'--down'});border-radius:${up?'0 4px 4px 0':'4px 0 0 4px'}"></i></span>${dvId===q.id?`<small>Put in ${esc(cr(n(q.h.invested)))}, now ${esc(cr(n(q.h.current)))}</small>`:''}</button>`}).join('')+(flat?`<p class="note">${flat} ${flat===1?'holding has':'holdings have'} no gain or loss.</p>`:''):'<p class="note">No gains or losses yet.</p>';
 }
-$('dvU').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dvUnit=b.dataset.u;renderGains()}});
+$('dvU').addEventListener('click',e=>{const b=e.target.closest('button');if(b){dvUnit=b.dataset.u;dvId='';renderGains()}});
 $('dv').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;const id=b.dataset.id;dvId=dvId===id?'':id;renderGains();$('dv').querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus({preventScroll:true})});
 /* money path: recorded past, projected future, with what-if sliders that are never saved */
 let WI=null,pthY=10,PT=null,pthM=null;
@@ -1096,7 +1164,7 @@ function review(){
   const add=(L,k,w,p,why,up)=>L.push({k,w,p:clamp(p),why,up});
   /* investment */
   const mo=n(S.exp)?readyCash()/n(S.exp):6;
-  add(inv,'Emergency cash',20,mo/6,'You hold '+mo.toFixed(1)+' months of spending in ready cash. Full marks at 6 months.','Build ready cash to 6 months of spending.');
+  if(n(S.exp))add(inv,'Emergency cash',20,mo/6,'You hold '+mo.toFixed(1)+' months of spending in ready cash. Full marks at 6 months.','Build ready cash to 6 months of spending.');
   const{r}=safety(),dep=r.ok+r.over+r.un;
   add(inv,'Deposit safety',20,dep?r.ok/dep:1,cr(r.ok)+' of '+cr(dep)+' in deposits is confirmed within the ₹5 lakh insurance limit. '+(r.un?cr(r.un)+' is not checked yet.':''),'Confirm which banks hold your deposits, and keep each within ₹5 lakh.');
   const top=visible().filter(([,h])=>h.category!=='Receivable').sort((a,b)=>n(b[1].current)-n(a[1].current))[0],ts=top&&tot?n(top[1].current)/tot:0;
@@ -1131,9 +1199,9 @@ function review(){
   return{inv,fire,si,sf,tips,gap,real};
 }
 function renderReview(){
-  if(!H.size||!settingsReady){$('xp').hidden=true;return}$('xp').hidden=false;
+  $('allocation').querySelectorAll('.pcard:not(#xp),.ringbox').forEach(c=>c.hidden=!H.size);if(!H.size||!settingsReady){$('xp').hidden=true;return}$('xp').hidden=false;
   const R=review(),wd=v=>v>=80?'Strong':v>=65?'Good':v>=45?'Fair':'Needs work',col=v=>v>=65?'--up':v>=45?'--gold':'--down',L=R[xpK],arc=v=>`<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 10a50 50 0 1 1-.01 0" fill="none" stroke="var(--line)" stroke-width="10"/><path d="M60 10a50 50 0 1 1-.01 0" pathLength="100" fill="none" stroke="var(${col(v)})" stroke-width="10" stroke-linecap="round" stroke-dasharray="${v} 100"/><text x="60" y="68" text-anchor="middle" font-family="Fraunces,serif" font-weight="600" font-size="36" fill="var(--ink)">${v}</text><text x="60" y="86" text-anchor="middle" font-size="12" fill="var(--mute)">out of 100</text></svg>`;
-  $('xpS').innerHTML=[['inv','Investments',R.si],['fire','FIRE plan',R.sf]].map(([k,t,v])=>`<button type="button" data-x="${k}" aria-pressed="${xpK===k}">${arc(v)}${t}<span>${wd(v)}</span></button>`).join('');
+  $('xpS').innerHTML=[['inv','Investments',R.si],...(me1().fire?[['fire','FIRE plan',R.sf]]:[])].map(([k,t,v])=>`<button type="button" data-x="${k}" aria-pressed="${xpK===k}">${arc(v)}${t}<span>${wd(v)}</span></button>`).join('');
   const s=[...L].sort((a,b)=>b.p-a.p),lost=[...L].sort((a,b)=>b.w*(1-b.p)-a.w*(1-a.p))[0];
   $('xpV').textContent='Strongest: '+s[0].k.toLowerCase()+'. Costing you the most: '+lost.k.toLowerCase()+', '+Math.round(lost.w*(1-lost.p))+' points.';
   const T=R.tips.filter(t=>t.L===xpK).sort((a,b)=>b.g-a.g).slice(0,3);
@@ -1194,7 +1262,7 @@ B.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e
 $('pthR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pthY=+b.dataset.y;pthOff();renderPath()});
 for(const id of['wiSip','wiExp'])$(id).addEventListener('input',()=>{WI={sip:+$('wiSip').value,exp:+$('wiExp').value};if(WI.sip===n(S.sip)&&WI.exp===n(S.exp))WI=null;renderPath()});
 $('wiReset').addEventListener('click',()=>{WI=null;$('wiReset').blur();$('wiSip').value=n(S.sip);$('wiExp').value=n(S.exp);renderPath()});
-{let w=0;new ResizeObserver(()=>{const v=$('allocation').clientWidth;if(v&&v!==w){w=v;renderPath()}}).observe($('allocation'))}
+{let w=0;new ResizeObserver(()=>{const v=$('allocation').clientWidth;if(v&&v!==w){w=v;renderPath();if(dvUnit==='b')renderGains()}}).observe($('allocation'))}
 const readyCash=()=>{let c=0;for(const[,h]of H)if(clsOf(h)==='Cash')c+=n(h.current);return c};
 const pastSnaps=()=>SNAPS.filter(p=>!p.skip&&p.date<today()).sort((a,b)=>a.date<b.date?1:-1);
 let attAll=false,chPick='',wfK=1;
@@ -1206,7 +1274,8 @@ function attention(){
   const mo=n(S.exp)?readyCash()/n(S.exp):99;
   if(mo<3)add('Ready cash covers '+mo.toFixed(1)+' months','Many planners suggest about 6 months of expenses.','invest','Review');
   const{fire}=simulate(corpus()),N=mN();
-  if(N&&(fire===null||fire>N))add(fire===null?'FIRE isn’t reached on this plan':'FIRE is '+((fire-N)/12).toFixed(1)+' years behind your target','You want to retire at '+S.retireAge+'.','plan','See plan');
+  if(me1().fire&&PID&&!S.touched)add('Set '+me1().name+'’s age, spending and investment','The FIRE figures are placeholders until you do.','plan','Set up');
+  else if(me1().fire&&N&&(fire===null||fire>N))add(fire===null?'FIRE isn’t reached on this plan':'FIRE is '+((fire-N)/12).toFixed(1)+' years behind your target','You want to retire at '+S.retireAge+'.','plan','See plan');
   const old=visible().filter(([,h])=>ageDays(h.asOf)>30).length;
   if(old)add(old+(old===1?' value is':' values are')+' over 30 days old','Update them so your totals stay right.','holdings','Update');
   if(r.un>0)add(cr(r.un)+' of deposits not checked','Say which bank holds them to see if they are insured.','invest','Check');
@@ -1215,13 +1284,13 @@ function attention(){
   if(od.length)add(od.length+(od.length===1?' holding needs':' holdings need')+' a clearer category',od.map(([,h])=>h.name).join(', ')+'.','holdings','Fix');
   const dn=visible().filter(([,h])=>isDep(h)&&n(h.current)>0&&!h.end&&!(h.mat||[]).length).length;if(dn)add(dn+(dn===1?' FD or bond has':' FDs and bonds have')+' no maturity date','Add dates so money doesn’t sit idle or renew by surprise.','home','Add','dueCard');
   const nn=visible().filter(([,h])=>n(h.current)>0&&!(h.nom||'').trim()).length;if(nn)add(nn+(nn===1?' holding has':' holdings have')+' no nominee noted','Your family file helps others find your money.','holdings','Fill in','fam');
-  const o=lifeOpen();if(o)add(o+(o===1?' life question is':' life questions are')+' unanswered','Your FIRE date gets more accurate when you answer.','plan','Answer');
+  const o=me1().fire?lifeOpen():0;if(o)add(o+(o===1?' life question is':' life questions are')+' unanswered','Your FIRE date gets more accurate when you answer.','plan','Answer');
   return L;
 }
 function renderOverview(){
   CTX.clear();const t=totals(visible()),ps=pastSnaps();
   $('eye').textContent=HIDE?'Show amounts':'Hide amounts';$('eye').setAttribute('aria-pressed',HIDE);document.body.classList.toggle('hide',HIDE);
-  if(!H.size){for(const k of['nwD','att','chg','ovG','attN','kCashS'])$(k).textContent='';$('kCash').textContent='—';$('chSel').hidden=true;$('attMore').hidden=true;return}
+  if(!H.size){for(const k of['nwD','att','chg','ovG','attN','kCashS','dv'])$(k).textContent='';if(settingsReady&&db&&db.isLoaded('holdings'))$('att').innerHTML=`<p class="say2">Nothing here for <b>${esc(me1().name)}</b> yet. Add holdings by hand, or read them from a screenshot or report.</p><button type="button" data-go="holdings">Add by hand</button>`;$('pth').innerHTML='';$('pthL').innerHTML='';renderReview();$('kCash').textContent='—';$('chSel').hidden=true;$('attMore').hidden=true;return}
   /* net worth line and cash */
   const now0=SNAPS.find(p=>!p.skip&&p.date===today()),last=ps[0]||now0,sg=v=>(v>=0?'+':'')+cr(v),ds=visible().map(([,h])=>h.asOf).filter(Boolean).sort();
   $('nwD').innerHTML=(last?`<b class="${Math.round(t.cur-n(last.netWorth))===0?'':t.cur>last.netWorth?'up':'down'}">${Math.round(t.cur-n(last.netWorth))===0?(HIDE?'₹••••':'₹0'):esc(sg(t.cur-n(last.netWorth)))}</b> <span>since ${esc(fmtDate(last.date))}</span><br>`:'')+(ds.length?`<span>Values entered ${esc(ds[0]===ds[ds.length-1]?fmtDate(ds[0]):fmtDate(ds[0])+' to '+fmtDate(ds[ds.length-1]))}</span>`:'');
@@ -1241,7 +1310,7 @@ function renderOverview(){
     const Q=[['Then',0,b0,'--mute',cr(b0),'Your net worth on '+fmtDate(b.date)+'.'],['New money',Math.min(b0,b0+nw),Math.abs(nw),'--gold',sg(nw),all>0&&nw>0&&re>=0?Math.round(nw/all*100)+'% of the rise is money you added. Interest you reinvested may count here.':'Money you added, less money you took out.'],['Returns',Math.min(b0+nw,t.cur),Math.abs(re),re<0?'--down':'--up',sg(re),'Growth or loss on your holdings since then.'],['Now',0,t.cur,'--blue',cr(t.cur),'Your net worth today.']];
     $('chg').innerHTML=`<div class="chT ${all>=0?'up':'down'}">${esc(sg(all))}</div><div class="wf">${Q.map((q,k)=>`<button type="button" data-w="${k}" aria-pressed="${wfK===k}"><span class="h"><i style="bottom:${q[1]/top*100}%;height:${q[2]/top*100}%;background:var(${q[3]})"></i></span><b>${esc(q[4])}</b>${q[0]}</button>`).join('')}</div><p class="say2" aria-live="polite">${esc(Q[wfK][5])}</p>`;
   }
-  renderGains();renderPath();renderReview();renderDue();renderFam();
+  renderGains();renderPath();renderReview();renderDue();renderFam();autoSnap();firstDay();
   /* goals */
   const{yr}=simulate(corpus()),G=[...MSD.values()].filter(m=>m.kind==='goal'||m.kind==='wealth').map(m=>{
     if(m.kind==='goal'){const g=goalCalc(m);return{y:n(m.year),n:m.name,p:g.p,s:g.sip===0?'Fully funded':g.months<1?'Due this year':'Needs '+inr(g.sip)+' a month',a:cr(n(m.amount))+' today'}}
@@ -1257,10 +1326,161 @@ $('chSel').addEventListener('change',e=>{chPick=e.target.value;renderOverview()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;show(b.dataset.go);try{history.replaceState(null,'','#'+b.dataset.go)}catch(_){}if(b.dataset.to)requestAnimationFrame(()=>$(b.dataset.to).scrollIntoView({block:'start'}))});
 /* One record a month, saved the first time the app opens that month. */
 let snapsReady=false,autoSnapDone=false;
+/* ---------- people ---------- */
+let PEOPLE=[{id:'',name:'Me',fire:true}],PID='';
+const me1=()=>PEOPLE.find(p=>p.id===PID)||PEOPLE[0],HO=()=>[...H].filter(([,h])=>!h.sh),pCol=i=>'var(--k'+(i%8+1)+')';
+const who=p=>(PEOPLE.find(q=>q.id===p)||{name:'Someone'}).name;
+function personLabel(){const f=document.body.dataset.view==='family',m=PEOPLE.length>1;$('who').textContent=me1().name;$('famBtn').hidden=!m;$('who').setAttribute('aria-pressed',m&&!f);$('famBtn').setAttribute('aria-pressed',f)}
+function setPerson(){document.body.classList.toggle('nofire',!me1().fire);personLabel();if(!me1().fire){xpK='inv';if(document.body.dataset.view==='plan')show('home')}}
+/* Everyone's rows, each counted once. Shared ones carry their split. */
+function everyone(){const L=[];if(!db)return L;for(const[id,d]of db.raw('holdings')){const o=ownerOf(id);L.push({id,d,v:liveV(d),i:n(d.invested),own:o===null?(d.own||[]).filter(o=>n(o.s)>0):[{p:o,s:100}],sh:o===null})}return L}
+function drawPeople(){
+  const E=everyone(),val=p=>E.reduce((a,r)=>a+r.v*(r.own.find(o=>o.p===p)?.s||0)/100,0),tot=E.reduce((a,r)=>a+r.v,0),fv=document.body.dataset.view==='family';
+  $('pplL').innerHTML=PEOPLE.map((p,i)=>`<button type="button" class="pr" data-p="${esc(p.id)}" aria-current="${!fv&&p.id===PID}"><i style="background:${pCol(i)}">${esc(p.name.slice(0,1).toUpperCase())}</i><div><b>${esc(p.name)}</b><span>${p.fire?'With FIRE plan':'No FIRE plan'}</span></div><b class="num">${esc(cr(val(p.id)))}</b></button>`).join('')+(PEOPLE.length>1?`<button type="button" class="pr" data-fy aria-current="${fv}"><i style="background:var(--gold)">F</i><div><b>Family</b><span>Everyone together</span></div><b class="num">${esc(cr(tot))}</b></button>`:'');
+  const w=$('pfW'),v=w.value;w.innerHTML='<option value="+">New member</option>'+PEOPLE.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('');w.value=[...w.options].some(o=>o.value===v)?v:'+';
+}
+const pfFill=()=>{const p=PEOPLE.find(p=>p.id===$('pfW').value);$('pfN').value=p?p.name:'';$('pfR').checked=p?!!p.fire:false};
+function openPeople(){if(!db)return;drawPeople();pfFill();$('ppl').classList.add('on');$('pplX').focus()}
+const closePeople=()=>{$('ppl').classList.remove('on');$('who').focus()};
+/* Let every save finish first, then reload as the other person, so nothing lands in the wrong place. */
+async function goPerson(p,v='home',to=''){
+  const jump=()=>{if(to)requestAnimationFrame(()=>$(to)?.scrollIntoView({block:'start'}))};
+  if(p===PID){$('ppl').classList.remove('on');show(v);try{history.replaceState(null,'','#'+v)}catch(_){}jump();return}
+  if(document.activeElement)document.activeElement.blur();status('Switching…');await new Promise(r=>setTimeout(r,750));for(let k=0;k<40&&PEND;k++)await new Promise(r=>setTimeout(r,200));
+  if(PEND){status('Still saving. Try switching again in a moment.');closePeople();return}
+  lsSet('wl_prof',p||null);try{sessionStorage.setItem('wl_sw',Date.now());if(to)sessionStorage.setItem('wl_to',to);history.replaceState(null,'','#'+v)}catch(_){}location.reload()}
+$('who').addEventListener('click',openPeople);$('pplX').addEventListener('click',closePeople);$('ppl').addEventListener('keydown',e=>{if(e.key==='Escape')closePeople()});$('ppl').addEventListener('click',e=>{if(e.target===$('ppl'))closePeople()});
+$('pplL').addEventListener('click',e=>{const b=e.target.closest('.pr');if(!b)return;if('fy'in b.dataset){closePeople();show('family');try{history.replaceState(null,'','#family')}catch(_){}}else goPerson(b.dataset.p)});
+$('pfW').addEventListener('change',pfFill);
+$('pplF').addEventListener('submit',e=>{e.preventDefault();if(readOnly||!db)return;const nm=$('pfN').value.trim(),w=$('pfW').value;if(!nm)return;let L;
+  if(w==='+'){let id=nm.toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,20)||'member',k=id,c=2;while(PEOPLE.some(p=>p.id===k))k=id+c++;L=[...PEOPLE,{id:k,name:nm,fire:$('pfR').checked}]}else L=PEOPLE.map(p=>p.id===w?{...p,name:nm,fire:$('pfR').checked}:p);
+  PEOPLE=L;status('Saving…');db.put('settings','~~profiles',{list:L}).then(()=>status('All changes saved')).catch(onWriteErr);setPerson();drawPeople();pfFill();renderAll()});
+$('nfExp').addEventListener('change',e=>{if(readOnly||!settingsReady)return;S.exp=Math.max(0,n(e.target.value));S.touched=true;renderAll();queueSettings()});
+/* ---------- family page ---------- */
+const FY={p:null,v:'c',all:false,l:'type',k:'',m:'',h:''},GF={type:h=>clsOf(h),risk:h=>RISK3[clsOf(h)]||'Earns interest',reach:h=>REACH[clsOf(h)]||'Other'};
+function renderFamily(){
+  if(!db||!db.isLoaded('holdings'))return;const E=everyone(),tot=E.reduce((a,r)=>a+r.v,0),inv=E.reduce((a,r)=>a+r.i,0),pt=(r,p)=>r.v*(r.own.find(o=>o.p===p)?.s||0)/100;
+  const P=PEOPLE.map((p,i)=>({...p,i,v:E.reduce((a,r)=>a+pt(r,p.id),0),c:E.reduce((a,r)=>a+r.i*(r.own.find(o=>o.p===p.id)?.s||0)/100,0),k:E.filter(r=>r.own.some(o=>o.p===p.id)).length}));
+  if(FY.p!==null&&!P.some(p=>p.id===FY.p))FY.p=null;const one=P.find(p=>p.id===FY.p),V=one?one.v:tot,I=one?one.c:inv,G=V-I,on=P.filter(p=>!one||p===one),W0=V||1,nm=p=>esc(p.name.split(/[ (]/)[0]);
+  $('fyH0').textContent=one?one.name+'’s part of the family':'Family net worth';$('fyN').textContent=cr(V);$('fyS').innerHTML=`Invested ${esc(cr(I))}. <b class="${G>=0?'up':'down'}">${G>=0?'Gain ':'Loss '}${esc(cr(Math.abs(G)))}</b>${I?' ('+(Math.abs(G)/I*100).toFixed(1)+'%)':''}`;
+  /* member tiles filter every chart */
+  const ring=(pc,c,t)=>`<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="18" fill="none" stroke="var(--line)" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${c}" stroke-width="5" pathLength="100" stroke-dasharray="${pc.toFixed(1)} 100" transform="rotate(-90 22 22)"${pc>0?'':' opacity="0"'}/><text x="22" y="26.5" text-anchor="middle" font-size="12" font-weight="600" fill="var(--ink)">${t}</text></svg>`;
+  $('fyM').innerHTML=`<button type="button" data-m="*" aria-pressed="${!one}">${ring(100,'var(--gold)','All')}<b>Everyone</b><span class="num">${esc(cr(tot))}</span></button>`+P.map(p=>{const q=tot?p.v/tot*100:0;return `<button type="button" data-m="${esc(p.id)}" aria-pressed="${p===one}">${ring(q,pCol(p.i),q>0&&q<1?'<1%':Math.round(q)+'%')}<b>${esc(p.name)}</b><span class="num">${esc(cr(p.v))}</span></button>`}).join('');
+  /* flow: members on the left, groups on the right */
+  document.querySelectorAll('#fyL button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===FY.l));
+  const by=new Map();for(const r of E){if(r.v<=0)continue;const k=GF[FY.l](r.d);if(!by.has(k))by.set(k,P.map(()=>0));on.forEach(p=>by.get(k)[p.i]+=pt(r,p.id))}
+  const T=[...by].map(([k,a])=>[k,a.reduce((x,y)=>x+y,0),a]).filter(t=>t[1]>0).sort((a,b)=>b[1]-a[1]),mx=T.length?T[0][1]:1,pcf=v=>(v/W0*100).toFixed(v/W0<.01?1:0)+'%';
+  if(FY.k&&!T.some(t=>t[0]===FY.k))FY.k='';
+  document.querySelectorAll('#fyV button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v2===FY.v));$('fyVc').hidden=FY.v!=='c';$('fyVd').hidden=FY.v!=='d';
+  const whoL=t=>on.filter(p=>t[2][p.i]>0).map(p=>esc(p.name)+' '+esc(cr(t[2][p.i]))+' ('+Math.round(t[2][p.i]/t[1]*100)+'%)').join(', ');
+  /* 100 squares, one for each ₹1 in every ₹100; largest remainders keep it at exactly 100. Strong colours are kept for people, so types are shades of gold. */
+  if(!T.length){$('fyC').innerHTML='';$('fyW').textContent=one?one.name+' has nothing added yet.':'Nothing added yet.'}
+  else{const raw=T.map(t=>t[1]/W0*100),q=raw.map(Math.floor);let left=100-q.reduce((a,b)=>a+b,0);raw.map((x,i)=>[x-q[i],i]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(x=>q[x[1]]++);
+    const st=i=>T.length<2?100:Math.round(100-i/(T.length-1)*76),cl=T.map((t,i)=>`color-mix(in srgb,var(--gold) ${st(i)}%,var(--panel))`),ink=i=>st(i)>62?'light-dark(#fff,#14110A)':'var(--ink)',k=T.findIndex(t=>t[0]===FY.k),sq=T.flatMap((t,i)=>Array.from({length:q[i]},(_,z)=>[i,z===0]));
+    $('fyC').innerHTML=`<div class="wfl" aria-hidden="true">${sq.map(([i,f])=>`<button type="button" tabindex="-1" data-k="${esc(T[i][0])}" class="${i===k?'on':''}" style="background:${cl[i]};color:${ink(i)};opacity:${k<0||i===k?1:.25}">${f?q[i]:''}</button>`).join('')}</div><div class="wll">${T.map((t,i)=>`<button type="button" data-k="${esc(t[0])}" aria-pressed="${i===k}"><i style="background:${cl[i]};box-shadow:inset 0 0 0 1px var(--line)"></i><b>${q[i]?'₹'+q[i]:'&lt;₹1'}</b><span>${esc(t[0])}</span><span class="num">${esc(cr(t[1]))}</span></button>`).join('')}</div>`;
+    const t=T[k<0?0:k],x=q[k<0?0:k];$('fyW').innerHTML=`<b>Out of every ₹100 ${one?esc(one.name)+' has':'the family has'}, ${x?'₹'+x:'under ₹1'} is in ${esc(t[0].replace(/^(?!NPS)./,c=>c.toLowerCase()))}.</b><br>${k<0?'Each square is ₹1. Tap one to see who holds it.':whoL(t)}`}
+  /* stress test */
+  const sa=+$('stA').value,sb=+$('stB').value,LS=on.map(p=>{let m=0,g=0;for(const r of E){const k=GF.risk(r.d);if(k==='Moves with markets')m+=pt(r,p.id);else if(k==='Gold and silver')g+=pt(r,p.id)}return{p,l:m*sa/100+g*sb/100}}),Lt=LS.reduce((a,x)=>a+x.l,0),pm=Math.max(1,...on.map(p=>p.v));
+  $('stAV').textContent=sa+'%';$('stBV').textContent=sb+'%';$('stN').textContent=Lt>0?'−'+cr(Lt):HIDE?'₹••••':'₹0';$('stN').className='chT '+(Lt>0?'down':'');$('stS').textContent=V?(one?one.name:'The family')+' would lose '+(Lt/V*100).toFixed(1)+'% and still have '+cr(V-Lt)+'. FDs, bonds, cash and property are left unchanged.':'Add holdings to try this.';
+  $('stR').innerHTML=LS.filter(x=>x.p.v>0).map(({p,l})=>`<div class="sr"><span>${esc(p.name)}</span><b class="num">${l>0?'−'+esc(cr(l)):'No change'}</b><div role="img" aria-label="${esc(p.name)} keeps ${esc(cr(p.v-l))}"><i style="width:${(p.v-l)/pm*100}%;background:${pCol(p.i)}"></i><i class="x" style="width:${l/pm*100}%"></i></div><small>Left with ${esc(cr(p.v-l))}</small><small>${(l/p.v*100).toFixed(1)}% down</small></div>`).join('');
+  $('stT').textContent=V&&Lt>0?'−'+cr(Lt):'';
+  /* maturities */
+  const names=r=>r.sh?r.own.map(o=>who(o.p)).join(' and '):who(r.own[0]?.p),D=E.flatMap(r=>{const z=one?(r.own.find(o=>o.p===one.id)?.s||0)/100:1,m=[...(r.d.mat||[]).map(m=>({d:m.d,a:n(m.a),n:m.n||r.d.name})),...(r.d.end&&r.d.category==='Fixed Deposit'?[{d:r.d.end,a:r.v,n:r.d.name}]:[])];return z?m.map(m=>({...m,a:m.a*z,w:names(r),o:one?[{p:one.id,s:100}]:r.own})):[]}).filter(q=>q.d&&daysTo(q.d)>=-60).sort((a,b)=>a.d<b.d?-1:1);
+  /* health: one ring per member and check */
+  const CK=[['Nominee noted',L=>[L.filter(r=>(r.d.nom||'').trim()).length,L.length],(a,b)=>a+' of '+b+' holdings have a nominee.'],['Maturity dates',L=>{const q=L.filter(r=>isDep(r.d));return[q.filter(r=>r.d.end||(r.d.mat||[]).length).length,q.length]},(a,b)=>a+' of '+b+' FD and bond entries have a date.'],['Up to date',L=>[L.filter(r=>ageDays(r.d.asOf)<=30).length,L.length],(a,b)=>a+' of '+b+' values are from the last 30 days.'],['Deposits insured',(L,id)=>{const bk=new Map();let ok=0,all=0;for(const r of L){const k=heldOf(r.d);if(!ASK.includes(r.d.category)||!['bank','multi',''].includes(k))continue;const v=pt(r,id);all+=v;if(k==='bank'){const b=(r.d.account||'')+'|'+((r.d.bank||'').trim().toLowerCase()||r.id);bk.set(b,(bk.get(b)||0)+v)}else if(k==='multi'&&n(r.d.topBank)>0)ok+=v-Math.max(0,Math.min(v,n(r.d.topBank))-INS)}bk.forEach(v=>ok+=Math.min(v,INS));return[ok,all]},(a,b)=>cr(a)+' of '+cr(b)+' in deposits is confirmed within the ₹5 lakh limit.']];
+  $('hc').style.gridTemplateColumns=`minmax(0,1.3fr) repeat(${P.length},minmax(0,1fr))`;let ht='';
+  $('hc').innerHTML='<span></span>'+P.map(p=>`<span class="n">${nm(p)}</span>`).join('')+CK.map((c,ci)=>`<span>${c[0]}</span>`+P.map(p=>{const L=E.filter(r=>r.v>0&&r.own.some(o=>o.p===p.id)),[a,b]=c[1](L,p.id),q=b?a/b*100:-1,key=ci+'|'+p.id,sel=FY.h===key;if(sel)ht=`<b>${esc(p.name)}, ${c[0].toLowerCase()}</b><br>${b?esc(c[2](a,b)):'Nothing to check yet.'}`;return `<button type="button" data-h="${esc(key)}" aria-pressed="${sel}" aria-label="${esc(p.name)}, ${c[0]}, ${q<0?'nothing to check':Math.round(q)+'%'}">${ring(Math.max(0,q),q>=80?'var(--up)':q>=40?'var(--gold)':'var(--down)',q<0?'–':Math.round(q)+'%')}</button>`}).join('')).join('');
+  $('hcS').innerHTML=ht||'Tap a ring to see what’s missing.';
+  {const a=[];for(const p of P){const L=E.filter(r=>r.v>0&&r.own.some(o=>o.p===p.id));CK.forEach(c=>{const[x,y]=c[1](L,p.id);if(y)a.push(x/y)})}$('hcT').textContent=a.length?a.filter(x=>x>.995).length+' of '+a.length+' complete':''}
+  $('shT').textContent=(n=>n?n+(n===1?' item':' items'):'None yet')(E.filter(r=>r.sh).length);
+  renderMore(E,P,on,one,pt);
+  const A=[],ad=(t,d,b,g)=>A.push({t,d,b,g});for(const q of D.filter(q=>daysTo(q.d)<=30))ad(q.n+(daysTo(q.d)<0?' has matured':' matures in '+daysTo(q.d)+' days'),q.w+', '+cr(q.a),'View','#fyCal');
+  for(let i=0;i<E.length;i++)for(let j=i+1;j<E.length;j++){const a=E[i],b=E[j];if(names(a)!==names(b)&&a.i>1000&&Math.abs(a.i-b.i)<=1&&clsOf(a.d)===clsOf(b.d))ad('Possible double entry: '+(a.d.name||'Untitled'),names(a)+' and '+names(b)+' both have '+cr(a.i)+' in '+clsOf(a.d).toLowerCase()+'. If it’s one investment, share it instead.','Open',b.own[0].p+'|holdings')}
+  for(const r of E.filter(r=>r.sh)){const t=(r.d.own||[]).reduce((a,o)=>a+n(o.s),0);if(Math.abs(t-100)>.05)ad((r.d.name||'Untitled')+' is split '+t+'%','Shares should add up to 100%.','Fix','#shBox')}
+  for(const p of on){const L=E.filter(r=>r.v>0&&r.own.some(o=>o.p===p.id)),old=L.filter(r=>ageDays(r.d.asOf)>30).length;if(!L.length)ad(p.name+' has nothing added yet','Add a holding, or read one from a screenshot.','Add',p.id+'|home');if(old)ad(p.name+': '+old+(old===1?' value':' values')+' over 30 days old','Update them to keep the total right.','Update',p.id+'|holdings')}
+  for(const p of on){const L=E.filter(r=>r.v>0&&r.own.some(o=>o.p===p.id)),[ok,al]=CK[3][1](L,p.id),nn=L.filter(r=>!(r.d.nom||'').trim()).length;if(al-ok>1000)ad(p.name+': '+cr(al-ok)+' of deposits not confirmed as insured','Say which banks hold them, and check the ₹5 lakh limit.','Check',p.id+'|invest');if(nn)ad(p.name+': '+nn+(nn===1?' holding':' holdings')+' without a nominee','Fill in the family file.','Fill in',p.id+'|holdings|fam')}
+  $('fyAn').textContent=A.length?A.length+(A.length===1?' item':' items'):'';$('fyA').innerHTML=A.length?(FY.all?A:A.slice(0,3)).map(a=>`<div class="ai"><div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div><button type="button" data-to2="${esc(a.g)}">${a.b}</button></div>`).join(''):'<p class="note">Nothing needs you right now.</p>';
+  $('fyAm').hidden=A.length<=3;$('fyAm').textContent=FY.all?'Show fewer':'Show '+(A.length-3)+' more';
+  const box=$('fyH');if(box.contains(document.activeElement)&&/INPUT|SELECT/.test(document.activeElement.tagName))return;const op=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.id)),SH=E.filter(r=>r.sh);
+  box.innerHTML=(shNew?`<details class="shx" data-id="new" open><summary><b>New shared investment</b><span></span><small>Fill in the full amounts, not one person’s part.</small></summary>${splitForm({own:PEOPLE.slice(0,2).map(p=>({p:p.id,s:50}))},true)}</details>`:'')+SH.map(r=>`<details class="shx" data-id="${esc(r.id)}"${op.has(r.id)?' open':''}><summary><b>${esc(r.d.name||'Untitled')}</b><b class="num">${esc(cr(r.v))}</b><small>${esc(r.own.map(o=>who(o.p)+' '+n(o.s)+'%').join(', '))}</small><small>${esc(clsOf(r.d))}</small></summary>${splitForm(r.d,true)}</details>`).join('')||'<p class="note">Nothing shared yet. Add one here, or open a holding and choose “Share or move”.</p>';
+}
+let shNew=false;
+/* ---------- family: dive in, time machine, calendar ---------- */
+const LAB={f:'root',ang:null,t:0,y:10,inv:true,m:''},still=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+function renderMore(E,P,on,one,pt){
+  if(!$('family').clientWidth)return;
+  /* dive in */
+  const root={id:'root',n:one?one.name:'Family',v:0,c:'var(--gold)',d:0,k:[]};
+  for(const p of on){const m={id:'m'+p.id,n:p.name,d:1,v:0,k:[],c:pCol(p.i),up:root},ty=new Map();for(const r of E){const v=pt(r,p.id);if(v<=0)continue;const k=clsOf(r.d);if(!ty.has(k))ty.set(k,{id:m.id+'|'+k,n:k,d:2,v:0,k:[],up:m,c:`color-mix(in srgb,${m.c} 72%,var(--panel))`});const t=ty.get(k);t.k.push({id:t.id+'|'+r.id,n:r.d.name||'Untitled',v,g:r.i?(r.v-r.i)/r.i*100:0,sh:r.sh,d:3,k:[],up:t,c:`color-mix(in srgb,${m.c} 46%,var(--panel))`});t.v+=v;m.v+=v}m.k=[...ty.values()].sort((a,b)=>b.v-a.v);m.k.forEach(t=>t.k.sort((a,b)=>b.v-a.v));if(m.v>0)root.k.push(m);root.v+=m.v}
+  root.k.sort((a,b)=>b.v-a.v);const N=[];(function go(n,a,b){n.a=a;n.b=b;N.push(n);let x=a;for(const c of n.k){const w=n.v?(b-a)*c.v/n.v:0;go(c,x,x+w);x+=w}})(root,0,1);LAB.N=N;
+  let F=N.find(n=>n.id===LAB.f);if(!F||F.d===3){F=root;LAB.f='root'}drawDive(F,false);
+  /* time machine */
+  const eq=+$('ltA').value/100,fd=+$('ltB').value/100;$('ltAV').textContent=(eq*100).toFixed(1)+'%';$('ltBV').textContent=(fd*100).toFixed(1)+'%';let sipT=0;
+  LAB.tm=on.filter(p=>p.v>0||p.fire).map(p=>{let m=0,o=0,s0=0;for(const r of E){const v=pt(r,p.id),k=GF.risk(r.d);if(k==='Moves with markets')m+=v;else if(k==='Earns interest')s0+=v;else if(k!=='Owed to you')o+=v;else s0+=v}
+    const st=p.id===PID?S:db.raw('settings').get(fullId(p.id,'fire'))||{},sip=p.fire&&(p.id===''||st.touched)?n(st.sip):0,step=1+n(st.step)/100;sipT+=sip;let add=LAB.inv?sip:0;const out=[m+s0+o];for(let y=1;y<=20;y++){for(let q=0;q<12;q++){m=m*Math.pow(1+eq,1/12)+add;s0*=Math.pow(1+fd,1/12);o*=Math.pow(1.06,1/12)}add*=step;out.push(m+s0+o)}return{p,out}});
+  $('ltI').setAttribute('aria-pressed',LAB.inv);$('ltIs').textContent=sipT?inr(sipT)+' a month now, raised each year as in the FIRE plan.':'No monthly investing is saved yet.';drawTime();
+  /* calendar */
+  const D=E.flatMap(r=>{const z=on.reduce((a,p)=>a+(r.own.find(o=>o.p===p.id)?.s||0)/100,0),m=[...(r.d.mat||[]).map(m=>({d:m.d,a:n(m.a),n:m.n||r.d.name})),...(r.d.end&&r.d.category==='Fixed Deposit'?[{d:r.d.end,a:r.v,n:r.d.name}]:[])];return z?m.map(m=>({...m,a:m.a*z,cs:r.own.filter(o=>!one||o.p===one.id).map(o=>pCol(P.findIndex(p=>p.id===o.p))),w:r.own.map(o=>who(o.p)).join(' and ')})):[]}),t0=new Date(),td=today(),mo=Array.from({length:12},(_,i)=>{const d=new Date(t0.getFullYear(),t0.getMonth()+i,1),k=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),L=D.filter(q=>q.d.startsWith(k)).sort((a,b)=>a.d<b.d?-1:1);return{k,d,L,t:L.reduce((a,q)=>a+q.a,0)}});
+  if(LAB.m&&!mo.some(m=>m.k===LAB.m))LAB.m='';
+  $('lc').innerHTML=mo.map(m=>{const y=m.d.getFullYear(),q=m.d.getMonth(),f=(new Date(y,q,1).getDay()+6)%7,c=new Date(y,q+1,0).getDate();return `<button type="button" data-k="${m.k}" aria-pressed="${LAB.m===m.k}" aria-label="${m.d.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}, ${m.t?esc(cr(m.t)):'nothing due'}"><b><span>${m.d.toLocaleDateString('en-IN',{month:'short'})}${q===0?' '+y:''}</span><span class="num">${m.t?esc(cr(m.t)):''}</span></b><span class="g">${'<u class="o"></u>'.repeat(f)}${Array.from({length:c},(_,i)=>{const k=m.k+'-'+String(i+1).padStart(2,'0'),h=m.L.filter(q=>q.d===k),cs=[...new Set(h.flatMap(q=>q.cs))];return `<u class="${k===td?'t':''}"${h.length?` style="background:${cs.length>1?`linear-gradient(135deg,${cs[0]} 50%,${cs[1]} 50%)`:cs[0]}"`:''}></u>`}).join('')}</span></button>`}).join('');
+  const sm=mo.find(m=>m.k===LAB.m),bg=mo.slice().sort((a,b)=>b.t-a.t)[0];$('lcS').innerHTML=sm?`<b>${sm.d.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}: ${sm.t?esc(cr(sm.t))+' comes back.':'nothing due.'}</b>`:bg.t?`<b>Biggest month: ${bg.d.toLocaleDateString('en-IN',{month:'long',year:'numeric'})}, ${esc(cr(bg.t))}.</b><br>${mo.filter(m=>!m.t).length} of the next 12 months have nothing due.`:'<b>No maturity dates yet.</b>';
+  $('lcL').innerHTML=sm?sm.L.map(q=>`<div class="fmr"><span>${esc(q.n||'Untitled')}</span><b class="num">${esc(cr(q.a))}</b><small>${esc(fmtDate(q.d))}</small><small>${esc(q.w)}</small></div>`).join(''):'';
+}
+function drawDive(F,anim){
+  const N=LAB.N,sp=F.b-F.a||1,RR=F.d===0?[48,84,116,140]:F.d===1?[48,100,140,140]:[48,140,140,140],go=n=>{const a=Math.max(0,Math.min(1,(n.a-F.a)/sp)),b=Math.max(0,Math.min(1,(n.b-F.a)/sp)),k=n.d-F.d;return{a,b,r0:k<1?RR[0]:RR[Math.min(3,k-1)],r1:k<1?RR[0]:RR[Math.min(3,k)]}},to=new Map(N.map(n=>[n.id,go(n)])),fr=LAB.ang||to;
+  const P2=(r,t)=>(r*Math.sin(t)).toFixed(2)+' '+(-r*Math.cos(t)).toFixed(2),arc=q=>{const a=q.a*6.28318,b=Math.min(q.b*6.28318,a+6.2831);if(b-a<.004||q.r1-q.r0<1)return'';const L=b-a>Math.PI?1:0;return `M${P2(q.r1,a)}A${q.r1} ${q.r1} 0 ${L} 1 ${P2(q.r1,b)}L${P2(q.r0,b)}A${q.r0} ${q.r0} 0 ${L} 0 ${P2(q.r0,a)}Z`};
+  const L=N.filter(n=>n.d>0),sv=$('lz');cancelAnimationFrame(LAB.t);const mid=()=>{const w=F.n.split(' ').slice(0,2).join(' ');return `<circle r="46" fill="var(--panel)" data-up style="cursor:pointer"/><text y="-2" text-anchor="middle" font-size="${F.n.length>14?12:14}" font-weight="600" fill="var(--ink)">${esc(w.length>14?w.slice(0,13)+'…':w)}</text><text y="16" text-anchor="middle" font-size="13" fill="var(--mute)">${esc(cr(F.v))}</text>${F.up?'<text y="32" text-anchor="middle" font-size="11" fill="var(--gold)">Go back</text>':''}`};
+  const step=k=>{const e=k<1?1-Math.pow(1-k,3):1,cur=new Map();let h='';for(const n of L){const a=fr.get(n.id)||to.get(n.id),b=to.get(n.id),q={a:a.a+(b.a-a.a)*e,b:a.b+(b.b-a.b)*e,r0:a.r0+(b.r0-a.r0)*e,r1:a.r1+(b.r1-a.r1)*e};cur.set(n.id,q);const d=arc(q);if(d)h+=`<path data-n="${esc(n.id)}" d="${d}" fill="${n.c}"/>`;if(k>=1&&(q.b-q.a)*6.283*(q.r0+q.r1)/2>46&&q.r1-q.r0>22){const t=(q.a+q.b)*Math.PI,r=(q.r0+q.r1)/2;h+=`<text x="${(r*Math.sin(t)).toFixed(1)}" y="${(-r*Math.cos(t)+4).toFixed(1)}" text-anchor="middle" font-size="11" font-weight="600" fill="#fff" stroke="#0008" stroke-width="2.5" paint-order="stroke">${esc(n.n.split(' ')[0].slice(0,9))}</text>`}}LAB.ang=cur;sv.innerHTML=h+mid()};
+  if(anim&&!still()){const t0=performance.now(),tick=t=>{const k=Math.min(1,(t-t0)/650);step(k);if(k<1)LAB.t=requestAnimationFrame(tick)};LAB.t=requestAnimationFrame(tick)}else step(1);
+  const pth=[];for(let x=F;x;x=x.up)pth.unshift(x);$('lzC').innerHTML=pth.map(x=>`<button type="button" data-n="${esc(x.id)}">${esc(x.n)}</button>`).join('');
+  const T=F.k[0],u=F.up;$('lzS').innerHTML=!T?'<b>Nothing added yet.</b>':`<b>${esc(F.n)}: ${esc(cr(F.v))}${u&&u.v?', '+Math.round(F.v/u.v*100)+'% of '+esc(u.n):''}.</b><br>The biggest part is ${esc(T.n)}, at ${Math.round(T.v/F.v*100)}%.`;
+  $('lzL').innerHTML=F.k.slice(0,9).map(x=>`<button type="button" data-n="${esc(x.id)}"><i style="background:${x.c}"></i><span>${esc(x.n)}</span><span class="num">${esc(cr(x.v))} · ${Math.round(x.v/F.v*100)}%</span></button>`).join('')+(F.k.length>9?`<p class="note">${F.k.length-9} smaller ones in the chart.</p>`:'');
+}
+function diveTo(id){const n0=LAB.N.find(n=>n.id===id);if(!n0)return;if(n0.d===3){$('lzS').innerHTML=`<b>${esc(n0.n)}: ${esc(cr(n0.v))}, ${n0.g>=0?'up':'down'} ${Math.abs(n0.g).toFixed(1)}%.</b><br>${Math.round(n0.v/n0.up.v*100)}% of ${esc(n0.up.up.n)}’s ${esc(n0.up.n.toLowerCase())}${n0.sh?'. This is a part of a shared investment':''}.`;return}LAB.f=id;drawDive(n0,true)}
+function drawTime(){
+  const X=LAB.tm||[],sv=$('lt'),W=sv.clientWidth;if(!W)return;const Y=LAB.y,H=230,pb=24,pt=26,sum=y=>X.reduce((a,x)=>a+x.out[y],0),mx=Math.max(1,sum(20))*1.05,x=y=>y/20*(W-8)+4,yy=v=>pt+(H-pt-pb)*(1-v/mx),y0=yNow(),Yi=Math.min(20,Y),at=(o,y)=>{const a=Math.floor(y),b=Math.min(20,a+1);return o[a]+(o[b]-o[a])*(y-a)};
+  let g='',base=Array(21).fill(0);const cut=`<clipPath id="ltc"><rect x="0" y="0" width="${x(Yi)}" height="${H}"/></clipPath>`;
+  for(const q of X){const up=base.map((b,y)=>b+q.out[y]),d='M'+up.map((v,y)=>x(y).toFixed(1)+' '+yy(v).toFixed(1)).join('L')+'L'+base.map((v,y)=>[x(y),yy(v)]).reverse().map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';g+=`<path d="${d}" fill="${pCol(q.p.i)}" opacity=".16"/><path d="${d}" fill="${pCol(q.p.i)}" opacity=".85" clip-path="url(#ltc)"/>`;base=up}
+  const tv=X.reduce((a,q)=>a+at(q.out,Yi),0),now=sum(0),real=tv/Math.pow(1.06,Yi);let cx='';for(const c of [1e7,2e7,5e7,1e8]){if(c<=now)continue;for(let y=1;y<=20;y++)if(sum(y)>=c){const f=y-1+(c-sum(y-1))/(sum(y)-sum(y-1));if(f<=Yi)cx+=`<circle cx="${x(f)}" cy="${yy(c)}" r="4.5" fill="var(--panel)" stroke="var(--ink)" stroke-width="2"/><text x="${x(f)-8}" y="${yy(c)-8}" text-anchor="${x(f)<90?'start':'end'}" font-size="13" font-weight="600" fill="var(--ink)" stroke="var(--panel)" stroke-width="3" paint-order="stroke">${HIDE?'':'₹'+c/1e7+' Cr'} in ${Math.floor(y0+f)}</text>`;break}}
+  sv.setAttribute('viewBox',`0 0 ${W} ${H}`);sv.style.height=H+'px';sv.innerHTML=cut+g+`<line x1="${x(Yi)}" x2="${x(Yi)}" y1="${pt}" y2="${H-pb}" stroke="var(--ink)" stroke-width="2"/>`+cx+[0,5,10,15,20].map(y=>`<text x="${x(y)}" y="${H-5}" text-anchor="${y===0?'start':y===20?'end':'middle'}" font-size="12" fill="var(--mute)">${y0+y}</text>`).join('');
+  $('ltS').innerHTML=now?`<b>${Math.round(y0+Yi)}: about ${esc(cr(tv))}${Yi?', '+(tv/now).toFixed(1)+' times today':''}.</b><br>${Yi?'It would buy what '+esc(cr(real))+' buys now, with prices rising 6% a year.':'This is where you are today.'}`:'<b>Add holdings to see this.</b>';
+  const V=X.map(q=>({p:q.p,v:at(q.out,Yi)})).sort((a,b)=>b.v-a.v),vm=Math.max(1,...V.map(v=>v.v));$('ltR').innerHTML=V.map(q=>`<div><span>${esc(q.p.name.split(/[ (]/)[0])}</span><i style="width:${q.v/vm*100}%;background:${pCol(q.p.i)}"></i><b class="num">${esc(cr(q.v))}</b></div>`).join('');if(!LAB.play)$('ltY').value=Yi}
+for(const k of['lz','lzL','lzC'])$(k).addEventListener('click',e=>{if(e.target.closest('[data-up]')){const F=LAB.N.find(n=>n.id===LAB.f);if(F&&F.up)diveTo(F.up.id);return}const b=e.target.closest('[data-n]');if(b)diveTo(b.dataset.n)});
+const stopT=()=>{LAB.play=false;$('ltP').textContent='Play'};
+$('ltP').addEventListener('click',()=>{if(LAB.play){stopT();return}if(still()){LAB.y=20;drawTime();return}LAB.play=true;$('ltP').textContent='Pause';let y=LAB.y>=20?0:LAB.y,last=0;const tick=t=>{if(!LAB.play)return;if(last)y=Math.min(20,y+(t-last)/450);last=t;LAB.y=y;drawTime();$('ltY').value=Math.round(y);if(y<20)requestAnimationFrame(tick);else stopT()};requestAnimationFrame(tick)});
+$('ltY').addEventListener('input',e=>{stopT();LAB.y=+e.target.value;drawTime()});for(const k of['ltA','ltB'])$(k).addEventListener('input',renderFamily);$('ltI').addEventListener('click',()=>{LAB.inv=!LAB.inv;renderFamily()});
+$('lc').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){LAB.m=LAB.m===b.dataset.k?'':b.dataset.k;renderFamily();$('lc').querySelector(`[data-k="${b.dataset.k}"]`).focus({preventScroll:true})}});
+function splitForm(d,full){const nw=!d.name&&!d.category;return `<form class="spl">${full?`<div class="g"><label><span>Name</span><input type="text" data-s="name" maxlength="60" required value="${esc(d.name||'')}"></label><label><span>Category</span><select data-s="category">${opts(CATS,d.category||'Fixed Deposit')}</select></label><label><span>Full amount invested (₹)</span><input type="number" step="any" min="0" inputmode="decimal" data-s="invested" required value="${n(d.invested)||''}"></label><label><span>Full current value (₹)</span><input type="number" step="any" min="0" inputmode="decimal" data-s="current" required value="${n(d.current)||''}"></label></div>`:''}
+  <div class="g">${PEOPLE.map(p=>`<label><span>${esc(p.name)} (%)</span><input type="number" step="any" min="0" max="100" inputmode="decimal" data-o="${esc(p.id)}" value="${shareOf(d,p.id)||0}"></label>`).join('')}</div><p class="lft" aria-live="polite"></p><button type="submit" class="pri">${nw?'Add shared investment':'Save'}</button></form>`}
+const readSplit=f=>[...f.querySelectorAll('[data-o]')].map(i=>({p:i.dataset.o,s:Math.round(n(i.value)*100)/100})).filter(o=>o.s>0);
+document.addEventListener('input',e=>{const f=e.target.closest&&e.target.closest('.spl');if(!f||!('o'in e.target.dataset))return;const I=[...f.querySelectorAll('[data-o]')];if(I.length===2){const b=I.find(i=>i!==e.target);b.value=Math.max(0,Math.round((100-n(e.target.value))*100)/100)}
+  const t=readSplit(f).reduce((a,o)=>a+o.s,0),p=f.querySelector('.lft');p.className='lft '+(Math.abs(t-100)<.05?'up':'down');p.textContent=Math.abs(t-100)<.05?'Adds up to 100%.':t<100?Math.round((100-t)*100)/100+'% left to assign.':Math.round((t-100)*100)/100+'% too much.'});
+/* Put the row in its new place first, then remove the old one. If that fails, take the new one back out. */
+async function moveRow(from,data,own){
+  const one=own.length===1,{own:_o,sh:_s,...d}=data,id=from?bareId(from):db.newId();let to=one?fullId(own[0].p,id):'~~'+id;if(to!==from&&db.raw('holdings').has(to))to=one?fullId(own[0].p,db.newId()):'~~'+db.newId();
+  status('Saving…');await db.put('holdings',to,one?d:{...d,own});if(from&&from!==to){try{await db.del('holdings',from)}catch(e){try{await db.del('holdings',to)}catch(_){}db.raw('holdings').set(from,data);throw e}}
+  status(one&&from!==to&&from?'Moved to '+who(own[0].p):'All changes saved')}
+document.addEventListener('submit',async e=>{const f=e.target.closest('.spl');if(!f)return;e.preventDefault();if(readOnly||!db)return;const own=readSplit(f),t=own.reduce((a,o)=>a+o.s,0),p=f.querySelector('.lft');if(Math.abs(t-100)>.05){p.className='lft down';p.textContent='The parts must add up to 100%. Now '+t+'%.';return}
+  const bx=f.closest('[data-id]'),row=f.closest('.row');let from=row?fullId(PID,row.dataset.id):bx.dataset.id;const nw=from==='new';if(nw)from='';await (chains[row?row.dataset.id:'']||Promise.resolve());const old=from?db.raw('holdings').get(from):{};if(!old)return;const d={...old};
+  f.querySelectorAll('[data-s]').forEach(i=>{const k=i.dataset.s;d[k]=['invested','current'].includes(k)?n(i.value):i.value.trim()});if(nw)Object.assign(d,{asOf:today(),order:Date.now()});else if(!row&&(n(d.current)!==n(old.current)||n(d.invested)!==n(old.invested))){d.hist=histAdd(old,d.current,d.invested,'typed');if(n(d.current)!==n(old.current))d.asOf=today()}
+  f.querySelector('.pri').disabled=true;if(document.activeElement)document.activeElement.blur();try{await moveRow(from,d,own);if(nw)shNew=false}catch(x){onWriteErr(x)}if(f.isConnected)f.querySelector('.pri').disabled=false;if(document.body.dataset.view==='family')renderFamily();else renderAll()});
+$('shAdd').addEventListener('click',()=>{shNew=!shNew;renderFamily();if(shNew)$('fyH').querySelector('input').focus()});
+$('fyAm').addEventListener('click',()=>{FY.all=!FY.all;renderFamily()});
+$('fyA').addEventListener('click',e=>{const b=e.target.closest('[data-to2]');if(!b)return;const g=b.dataset.to2;if(g[0]==='#'){const x=$(g.slice(1));if(x.tagName==='DETAILS')x.open=true;x.scrollIntoView({block:'start',behavior:still()?'auto':'smooth'});return}const[p,v,t]=g.split('|');goPerson(p,v,t)});
+$('famBtn').addEventListener('click',()=>{show('family');try{history.replaceState(null,'','#family')}catch(_){}});
+const refocus=(box,q)=>$(box).querySelector(q)?.focus({preventScroll:true});
+$('fyM').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(!b)return;const m=b.dataset.m;FY.p=m==='*'||m===FY.p?null:m;FY.k='';renderFamily();refocus('fyM',`[data-m="${CSS.escape(m)}"]`)});
+$('fyL').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FY.l=b.dataset.l;FY.k='';renderFamily()}});
+$('fyV').addEventListener('click',e=>{const b=e.target.closest('button');if(b){FY.v=b.dataset.v2;FY.k='';renderFamily()}});
+$('fyC').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b){const k=b.dataset.k;FY.k=FY.k===k?'':k;renderFamily();refocus('fyC',`.wll [data-k="${CSS.escape(k)}"]`)}});
+for(const k of['stA','stB'])$(k).addEventListener('input',renderFamily);
+$('hc').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(b){FY.h=FY.h===b.dataset.h?'':b.dataset.h;renderFamily();refocus('hc',`[data-h="${CSS.escape(b.dataset.h)}"]`)}});
+{let w=0;new ResizeObserver(()=>{const v=$('family').clientWidth;if(v&&v!==w){w=v;renderFamily()}}).observe($('family'))}
+$('eye').addEventListener('click',()=>{if(document.body.dataset.view==='family')renderFamily()});
 /* ---------- maturities: h.mat is a list of {d,a,n}; h.end comes from an FD's automatic value ---------- */
 let dueM='';
 const isDep=h=>['Fixed deposits','Bonds'].includes(clsOf(h));
-function dues(){const L=[];for(const[id,h]of H){(h.mat||[]).forEach((m,i)=>{if(m&&m.d)L.push({id,i,d:m.d,a:n(m.a),n:m.n||'',h:h.name||'Untitled'})});
+function dues(){const L=[];for(const[id,h]of H){(h.mat||[]).forEach((m,i)=>{if(m&&m.d)L.push({id,i:h.sh?-1:i,d:m.d,a:n(m.a),n:m.n||'',h:h.name||'Untitled'})});
   if(h.end&&h.category==='Fixed Deposit'){const y=h.start?(new Date(h.end)-new Date(h.start))/31557600000:0;L.push({id,i:-1,d:h.end,a:n(h.rate)>0&&y>0?Math.round(n(h.invested)*Math.pow(1+n(h.rate)/400,4*y)):n(h.current),n:'',h:h.name||'Untitled'})}}
   return L.sort((a,b)=>a.d<b.d?-1:1)}
 const daysTo=d=>-ageDays(d);
@@ -1269,7 +1489,7 @@ function renderDue(){
   const D=dues(),t=new Date(),ms=Array.from({length:12},(_,i)=>{const d=new Date(t.getFullYear(),t.getMonth()+i,1);return{k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:d.toLocaleDateString('en-IN',{month:'narrow'}),f:d.toLocaleDateString('en-IN',{month:'long',year:'numeric'}),a:0}});
   D.forEach(q=>{const m=ms.find(m=>q.d.startsWith(m.k));if(m)m.a+=q.a});const mx=Math.max(1,...ms.map(m=>m.a)),yr=ms.reduce((a,m)=>a+m.a,0);
   if(dueM&&!ms.some(m=>m.k===dueM&&m.a))dueM='';
-  const sel=$('dueH');if(sel!==document.activeElement){const v=sel.value;sel.innerHTML=[...H].filter(([,h])=>isDep(h)).map(([id,h])=>`<option value="${esc(id)}">${esc(h.name||'Untitled')}</option>`).join('');if(v&&H.has(v))sel.value=v}
+  const sel=$('dueH');if(sel!==document.activeElement){const v=sel.value;sel.innerHTML=HO().filter(([,h])=>isDep(h)).map(([id,h])=>`<option value="${esc(id)}">${esc(h.name||'Untitled')}</option>`).join('');if(v&&H.has(v))sel.value=v}
   const list=dueM?D.filter(q=>q.d.startsWith(dueM)):D.slice(0,6);
   $('due').innerHTML=!D.length?'<p class="note">Add when each FD or bond matures. You’ll see what’s due each month, and get a nudge on this page 30 days before.</p>':
    `<p class="say2" style="min-height:0"><b>${yr?esc(cr(yr))+' comes due in the next 12 months.':'Nothing comes due in the next 12 months.'}</b></p><div class="dm">${ms.map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${dueM===m.k}" aria-label="${m.f}, ${esc(cr(m.a))}"${m.a?'':' disabled'}><span class="h"><i style="height:${m.a?Math.max(4,m.a/mx*100):0}%"></i></span>${m.l}</button>`).join('')}</div>`+
@@ -1330,7 +1550,7 @@ function parseShot(words){
   const all=W.map(w=>w.t).join(' ').toLowerCase();out.words=[...new Set(all.match(/[a-z]{4,}/g)||[])];return out;
 }
 const DULL=new Set('current value invested investment amount total returns return gain interest maturity date rate with from your this that view details home portfolio balance account more today annum deposit invest holdings'.split(' '));
-function guessHolding(r){let best='',bs=0;const ws=new Set(r.words);for(const[id,h]of H){let q=0;const v=n(h.current),i=n(h.invested);
+function guessHolding(r){let best='',bs=0;const ws=new Set(r.words);for(const[id,h]of HO()){let q=0;const v=n(h.current),i=n(h.invested);
     if(r.inv&&i&&Math.abs(r.inv-i)/i<.002)q+=6;if(r.cur&&v){const d=Math.abs(r.cur-v)/v;q+=d<.02?4:d<.08?2:d<.2?.5:0}
     for(const w of new Set((h.name||'').toLowerCase().match(/[a-z]{3,}/g)||[]))if(ws.has(w)||r.words.some(x=>x.startsWith(w)&&w.length>4))q+=1.5;
     if((h.ocr||[]).length)q+=5*h.ocr.filter(w=>ws.has(w)).length/h.ocr.length;if(q>bs){bs=q;best=id}}return bs>=2?best:''}
@@ -1382,7 +1602,7 @@ function parseList(words){
 }
 const metalR=r=>/\b(gold|silver)\b/i.test(r.n),sumR=(L,k)=>Math.round(L.reduce((a,r)=>a+n(r[k]),0)),keyR=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
 function groupsR(q){const on=q.rows.filter(r=>r.on),m=q.split?on.filter(metalR):[];return[['main',on.filter(r=>!m.includes(r))],['metal',m]].filter(g=>g[1].length)}
-function homeFor(q,g,L){const c=sumR(L,'c'),i=sumR(L,'i'),nw=new Set(L.map(r=>keyR(r.n)));let best='',bs=0;for(const[id,h]of H){const k=clsOf(h);let s=0;
+function homeFor(q,g,L){const c=sumR(L,'c'),i=sumR(L,'i'),nw=new Set(L.map(r=>keyR(r.n)));let best='',bs=0;for(const[id,h]of HO()){const k=clsOf(h);let s=0;
     if(g==='metal'?k==='Gold and silver':q.ti==='Mutual Fund'?h.category==='Mutual Funds':q.ti==='Stocks'?h.category==='Equity / Stocks':false)s+=4;
     if(n(h.invested)){const d=Math.abs(i-n(h.invested))/n(h.invested);s+=d<.002?6:d<.06?2:0}if(n(h.current)&&Math.abs(c-n(h.current))/n(h.current)<.06)s+=2;
     s+=6*(h.parts||[]).filter(p=>nw.has(keyR(p.n))).length/Math.max(1,(h.parts||[]).length);if(s>bs){bs=s;best=id}}return bs>=4?best:''}
@@ -1390,10 +1610,11 @@ const readyR=(q,g,L)=>q.tg[g]&&L.every(r=>n(r.c)>0&&n(r.i)>0);
 function listCard(q){
   const G=groupsR(q),bad=q.rows.filter(r=>r.on&&!(n(r.c)>0&&n(r.i)>0)).length,all=q.rows.filter(r=>r.on),same=q.xls&&q.hi?Math.abs(sumR(q.rows,'inv')-q.hi)<=2:q.hc&&Math.abs(sumR(all,q.pdf?'full':'c')-q.hc)<=2&&Math.abs(sumR(all,q.pdf?'inv':'i')-q.hi)<=2,paid=q.pdf?sumR(all,'pr')+sumR(all,'ip'):0,hasM=q.rows.some(metalR)&&q.rows.some(r=>!metalR(r));
   return `<div class="ic xl" data-k="${q.k}"><div class="fs"><p class="df"><b>${esc(q.ti)}: ${q.rows.filter(r=>!r.old).length} holdings found</b>${q.us.length>1?' in '+q.us.length+' pictures':''}</p>
+   ${(()=>{const o=q.holder&&PEOPLE.find(p=>p.id!==PID&&p.name.toLowerCase().split(/\W+/).includes(q.holder.toLowerCase()));return o?`<p class="wn">This report is in ${esc(o.name)}’s name, but you’re in ${esc(me1().name)}’s holdings. Switch first if it’s ${esc(o.name)}’s money.</p>`:''})()}
    ${bad?`<p class="wn">${bad} ${bad===1?'row has a figure':'rows have figures'} I couldn’t read. Type ${bad===1?'it':'them'} below.</p>`:same?'<p class="df up">Checked: the rows add up to the totals '+(q.pdf?'in the report':'on screen')+'.</p>':q.hc?`<p class="wn">Rows add up to ${esc(inr(sumR(all,q.pdf?'full':'c')))}, but the ${q.pdf?'report':'screen'} says ${esc(inr(q.hc))}. A row may be missing.</p>`:q.pdf?'<p class="df">I couldn’t confirm these against a total in the report. Check the rows.</p>':'<p class="df">I couldn’t confirm these against a total on screen. Check the rows, and if the list goes on, add the next picture too.</p>'}
    ${!same&&all.some(r=>r.q)?`<p class="wn">Not sure about: ${esc(all.filter(r=>r.q).map(r=>r.n).join(', '))}. Compare with the picture.</p>`:''}
    ${q.rows.some(r=>r.old)?`<p class="df">Left out because they’ve matured: ${esc(q.rows.filter(r=>r.old&&!r.on).map(r=>r.n).join(', '))||'none'}.</p>`:''}
-   ${G.map(([g,L])=>{const h=H.get(q.tg[g]),c=q.cost?costV(q,L):sumR(L,'c'),i=sumR(L,'i'),gone=h?(h.parts||[]).filter(p=>!L.some(r=>keyR(r.n)===keyR(p.n))):[];return `<div class="lgp"><label><span>${L.length} ${g==='metal'?'gold and silver':q.ti==='Bonds'?(L.length===1?'bond':'bonds'):q.ti==='Stocks'?(L.length===1?'stock':'stocks'):L.length===1?'holding':'holdings'} saved to</span><select data-g="${g}"><option value="">Choose…</option>${[...H].map(([id,x])=>`<option value="${esc(id)}"${id===q.tg[g]?' selected':''}>${esc(x.name||'Untitled')}</option>`).join('')}<option value="new"${q.tg[g]==='new'?' selected':''}>+ New holding</option></select></label>
+   ${G.map(([g,L])=>{const h=H.get(q.tg[g]),c=q.cost?costV(q,L):sumR(L,'c'),i=sumR(L,'i'),gone=h?(h.parts||[]).filter(p=>!L.some(r=>keyR(r.n)===keyR(p.n))):[];return `<div class="lgp"><label><span>${L.length} ${g==='metal'?'gold and silver':q.ti==='Bonds'?(L.length===1?'bond':'bonds'):q.ti==='Stocks'?(L.length===1?'stock':'stocks'):L.length===1?'holding':'holdings'} saved to</span><select data-g="${g}"><option value="">Choose…</option>${HO().map(([id,x])=>`<option value="${esc(id)}"${id===q.tg[g]?' selected':''}>${esc(x.name||'Untitled')}</option>`).join('')}<option value="new"${q.tg[g]==='new'?' selected':''}>+ New holding</option></select></label>
      <div class="bd"><span>Current value</span><b class="num">${esc(inr(c))}</b><span>Invested</span><b class="num">${esc(inr(i))}</b>${h?`<span>Saved now</span><b class="num">${esc(inr(n(h.current)))} / ${esc(inr(n(h.invested)))}</b><span>Change in value</span><b class="num ${c>=n(h.current)?'up':'down'}">${c>=n(h.current)?'+':''}${esc(inr(c-n(h.current)))}</b>`:''}</div>${q.cost?`<label style="display:block;margin-top:8px"><span>Current value (₹)</span><input type="number" step="any" inputmode="decimal" data-cv value="${Math.round(c)}"></label><p class="df" style="margin-top:6px">This file has no current values.${h?' I kept your saved gain and moved it by the change in what you invested.':' I used what you paid.'} Type the value from your app if it’s different.</p>${h&&i-n(h.invested)>100?`<p class="wn">You’ve added ${esc(inr(i-n(h.invested)))} here. If it came from a bank balance saved in this app, update that balance too.</p>`:''}`:''}${h&&twice(q,q.tg[g])?`<p class="wn">Your saved entry is ${esc(inr(n(H.get(twice(q,q.tg[g])).invested)))} bigger than this report. That matches “${esc(H.get(twice(q,q.tg[g])).name)}” exactly, so that money looks counted twice. Saving this fixes it.</p>`:''}${q.pdf&&h?`<label style="display:block;margin-top:8px"><span>Save it under this name</span><input type="text" data-nm maxlength="60" value="${esc(q.nm||h.name||'')}"></label>`:''}${h&&!same&&n(h.current)&&Math.abs(c-n(h.current))/n(h.current)>.25?'<p class="wn">Big change since the last value. Check the rows below.</p>':''}${gone.length?`<p class="wn">Saved last time but not in this picture: ${esc(gone.map(p=>p.n).join(', '))}.</p>`:''}</div>`}).join('')}
    ${paid?`<button type="button" class="sw" data-net aria-pressed="${q.net}"><i aria-hidden="true"></i><span><b>Leave out ${esc(inr(paid))} already paid to you</b><small>The report counts interest and principal that has reached your bank. Leaving it out avoids counting that cash twice.</small></span></button>`:''}
    ${q.pdf&&q.rows.some(r=>r.mt)?`<p class="df">${q.rows.filter(r=>r.on&&r.mt).length} maturity dates will be added to Coming due.</p>`:''}
@@ -1429,7 +1650,7 @@ function parseReport({P,text}){
       if(o.c||o.inv)R.push({n:nm||id.t,full:o.c||0,inv:o.inv||0,pr:o.pr||0,ip:o.ip||0,mt:md,on:true,y:R.length})}}
   if(!R.length)return null;
   const tot=k=>{const m=text.match(k);return m?Number(m[1].replace(/,/g,'')):0},ds=text.match(/as\s*(?:of|on)\s*:?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\s\-\/][A-Za-z0-9]{2,9}[\s\-\/,]+\d{4})/i),d=ds?(/^\d{4}-/.test(ds[1])?ds[1]:readDate(ds[1])):'';
-  return{rows:R,ti:/bond|debenture|ncd/i.test(text)?'Bonds':'Holdings',pdf:true,hc:tot(/current\s*value\s*(?:\(inr\))?\s*₹?\s*(\d[\d,]*\.?\d*)/i),hi:tot(/total\s*invested\s*(?:\(inr\))?\s*₹?\s*(\d[\d,]*\.?\d*)/i),asOf:d&&d<=today()?d:'',words:new Set((text.toLowerCase().match(/[a-z]{4,}/g)||[])),net:R.some(r=>r.pr||r.ip)};
+  return{rows:R,ti:/bond|debenture|ncd/i.test(text)?'Bonds':'Holdings',pdf:true,hc:tot(/current\s*value\s*(?:\(inr\))?\s*₹?\s*(\d[\d,]*\.?\d*)/i),hi:tot(/total\s*invested\s*(?:\(inr\))?\s*₹?\s*(\d[\d,]*\.?\d*)/i),asOf:d&&d<=today()?d:'',holder:(text.match(/(?:^|\s)(?:investor |client |customer )?name\s*:?\s+([A-Za-z]+)/i)||[])[1]||'',words:new Set((text.toLowerCase().match(/[a-z]{4,}/g)||[])),net:R.some(r=>r.pr||r.ip)};
 }
 /* ---------- Excel and CSV reports: opened here, no outside library ---------- */
 async function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf),T=new TextDecoder(),o={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('not a zip');let p=v.getUint32(e+16,true);
@@ -1454,14 +1675,14 @@ function parseSheets(S){
       if(o){o.inv+=inv;o.full+=c;o.fv+=col.fv!==undefined?cellN(r[col.fv]??0):0}else all.push({n:nm,id,inv,full:c,fv:col.fv!==undefined?cellN(r[col.fv]??0):0,pr:0,ip:0,mt,on:true,y:all.length})}}
   if(!all.length)return null;if(!asOf||asOf>today())asOf=today();
   all.forEach(r=>{r.old=!!r.mt&&r.mt<asOf;r.on=!r.old;if(r.mt)r.n+=" "+new Date(r.mt+'T00:00').toLocaleDateString('en-IN',{month:'short'}).slice(0,3)+"'"+r.mt.slice(2,4)});
-  return{rows:all,ti:/bond|debenture|ncd/i.test(txt)?'Bonds':/scheme|mutual fund/i.test(txt)?'Mutual Fund':/stock|equity/i.test(txt)?'Stocks':'Holdings',pdf:true,xls:true,cost:!all.some(r=>r.full>0),hc:0,hi:tot,asOf,words:new Set(txt.toLowerCase().match(/[a-z]{4,}/g)||[]),net:false};
+  return{rows:all,ti:/bond|debenture|ncd/i.test(txt)?'Bonds':/scheme|mutual fund/i.test(txt)?'Mutual Fund':/stock|equity/i.test(txt)?'Stocks':'Holdings',pdf:true,xls:true,cost:!all.some(r=>r.full>0),hc:0,hi:tot,asOf,holder:(txt.match(/(?:^|\s)name\s*:?\s+([A-Za-z]+)/i)||[])[1]||'',words:new Set(txt.toLowerCase().match(/[a-z]{4,}/g)||[]),net:false};
 }
 /* No current value in the file: keep the gain you already had, and move by what you've added or got back. */
 function costV(q,L){if(q.cv>0)return q.cv;const h=H.get(q.tg.main),i=sumR(L,'i');return h&&n(h.current)&&n(h.invested)?Math.max(0,n(h.current)+i-n(h.invested)):i}
 const setNet=q=>q.rows.forEach(r=>{const t=v=>Math.round(v*100)/100;r.c=t(q.cost?r.inv:q.net?r.full-r.pr-r.ip:r.full);r.i=t(q.net?r.inv-r.pr:r.inv)});
 /* The saved entry is bigger than the report by exactly another holding: that money is in twice. */
 function twice(q,id){if(!q.pdf)return'';const h=H.get(id);if(!h)return'';const d=n(h.invested)-q.rows.filter(r=>r.on).reduce((a,r)=>a+r.inv,0);if(d<1000)return'';for(const[k,o]of H)if(k!==id&&n(o.invested)>1000&&Math.abs(n(o.invested)-d)<=Math.max(2,d*.0005))return k;return''}
-function homePdf(q){const inv=q.rows.reduce((a,r)=>a+r.inv,0);let best='',bs=0;for(const[id,h]of H){let s=q.ti==='Bonds'&&clsOf(h)==='Bonds'?4:0;if(n(h.invested)&&Math.abs(n(h.invested)-inv)/inv<.002)s+=6;if(twice(q,id))s+=6;for(const w of new Set((h.name||'').toLowerCase().match(/[a-z]{4,}/g)||[]))if(q.words.has(w)&&!/^(bonds?|gold|fund|funds|deposit)$/.test(w))s+=1.5;s+=6*(h.parts||[]).filter(p=>q.rows.some(r=>keyR(r.n)===keyR(p.n))).length/Math.max(1,(h.parts||[]).length);if(s>bs){bs=s;best=id}}return bs>=6?best:''}
+function homePdf(q){const inv=q.rows.reduce((a,r)=>a+r.inv,0);let best='',bs=0;for(const[id,h]of HO()){let s=q.ti==='Bonds'&&clsOf(h)==='Bonds'?4:0;if(n(h.invested)&&Math.abs(n(h.invested)-inv)/inv<.002)s+=6;if(twice(q,id))s+=6;for(const w of new Set((h.name||'').toLowerCase().match(/[a-z]{4,}/g)||[]))if(q.words.has(w)&&!/^(bonds?|gold|fund|funds|deposit)$/.test(w))s+=1.5;s+=6*(h.parts||[]).filter(p=>q.rows.some(r=>keyR(r.n)===keyR(p.n))).length/Math.max(1,(h.parts||[]).length);if(s>bs){bs=s;best=id}}return bs>=6?best:''}
 /* Try one way of reading; if rows are missing or unclear, try others and combine what each got right. */
 const okList=l=>l&&l.rows.every(r=>r.c>0&&r.i>0)&&!(l.hc&&Math.abs(l.rows.reduce((a,r)=>a+r.c,0)-l.hc)>2);
 async function readAll(w,c){
@@ -1494,7 +1715,7 @@ async function takeShots(files){
 function impNote(q){const h=H.get(q.hid);if(!q.hid)return'<p class="wn">Choose which holding this is.</p>';if(!n(q.cur))return'<p class="wn">I couldn’t read the current value. Type it from the picture.</p>';if(!h)return'<p class="df">Adds a new holding.</p>';const d=n(q.cur)-n(h.current),p=n(h.current)?Math.abs(d)/n(h.current):1;
   return`<p class="df">${d===0?'Same as the saved value.':'Was '+esc(inr(n(h.current)))+', '+(d>0?'up ':'down ')+`<b>${esc(inr(Math.abs(d)))}</b>.`}${q.inv?'':q.r.noInv?'':' Invested stays the same.'}</p>`+(!q.inv&&q.r.noInv?'<p class="wn">I couldn’t read the invested amount. Type it, or leave it blank to keep the saved one.</p>':'')+(p>.25?'<p class="wn">Big change. Check the figure and the holding.</p>':q.r.guess?'<p class="wn">No “current value” label found, so this figure is a guess.</p>':'')+(q.r.sum===1&&q.cur===q.r.cur&&q.inv===q.r.inv?'<p class="df up">Checked: invested plus returns equals the current value.</p>':!q.r.sum&&q.cur===q.r.cur&&!q.r.guess?'<p class="df">Nothing else on this screen confirms the figure, so compare it with the picture.</p>':q.r.sum===-1?'<p class="wn">Invested and returns don’t add up to the current value. Check each figure.</p>':'')+(autoValue(h)!==null?'<p class="df">This holding updates itself, so its value may change again.</p>':'')}
 function drawImp(){
-  $('impS').textContent=impMsg;$('impL').innerHTML=IMP.map(q=>q.rows?listCard(q):`<div class="ic${q.big?' xl':''}" data-k="${q.k}"><button type="button" class="th" aria-label="${q.big?'Shrink':'Enlarge'} picture"><img src="${q.u}" alt="Your screenshot"></button><div class="fs"><label><span>Holding</span><select data-i="hid"><option value="">Choose…</option>${[...H].map(([id,h])=>`<option value="${esc(id)}"${id===q.hid?' selected':''}>${esc(h.name||'Untitled')}</option>`).join('')}<option value="new"${q.hid==='new'?' selected':''}>+ New holding</option></select></label>${q.hid==='new'?`<div class="f2"><label><span>Name</span><input type="text" data-i="name" value="${esc(q.name)}"></label><label><span>Category</span><select data-i="cat">${opts(CATS,q.cat||'Other')}</select></label></div>`:''}
+  $('impS').textContent=impMsg;$('impL').innerHTML=IMP.map(q=>q.rows?listCard(q):`<div class="ic${q.big?' xl':''}" data-k="${q.k}"><button type="button" class="th" aria-label="${q.big?'Shrink':'Enlarge'} picture"><img src="${q.u}" alt="Your screenshot"></button><div class="fs"><label><span>Holding</span><select data-i="hid"><option value="">Choose…</option>${HO().map(([id,h])=>`<option value="${esc(id)}"${id===q.hid?' selected':''}>${esc(h.name||'Untitled')}</option>`).join('')}<option value="new"${q.hid==='new'?' selected':''}>+ New holding</option></select></label>${q.hid==='new'?`<div class="f2"><label><span>Name</span><input type="text" data-i="name" value="${esc(q.name)}"></label><label><span>Category</span><select data-i="cat">${opts(CATS,q.cat||'Other')}</select></label></div>`:''}
     <div class="f2"><label><span>Current value (₹)</span><input type="number" inputmode="decimal" data-i="cur" value="${q.cur||''}"></label><label><span>Invested (₹)</span><input type="number" inputmode="decimal" data-i="inv" value="${q.inv||''}" placeholder="No change"></label>${q.r.end?`<label><span>Matures on</span><input type="date" data-i="end" value="${esc(q.end)}"></label>`:''}</div><div class="nt">${impNote(q)}</div><button type="button" class="rm">Skip this one</button></div></div>`).join('');
   $('impL').insertAdjacentHTML('beforeend',impSaw.map(([u,t],i)=>`<div class="ic" data-saw="${i}"><div class="th" style="height:150px;overflow:hidden;border-radius:8px"><img src="${u}" alt="Your screenshot"></div><div class="fs"><p class="wn">I couldn’t turn this picture into holdings.</p><p class="df">In a fund or stock app, tap the small arrows above the list until it says <b>Current (Invested)</b>, then take the screenshot again.</p><details class="how"><summary>What I read</summary><textarea readonly rows="6" style="width:100%;font:inherit;font-size:13px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">${esc(t||'No text at all')}</textarea></details><button type="button" data-cs="${i}">Copy what it read</button></div></div>`).join(''));
   impBtn();
@@ -1503,7 +1724,7 @@ function drawImp(){
 }
 const impBtn=()=>{const g=IMP.reduce((a,q)=>a+(q.rows?groupsR(q).filter(([g,L])=>readyR(q,g,L)).length:q.hid&&n(q.cur)>0?1:0),0);$('impOk').disabled=!g||impBusy||readOnly||!db;$('impOk').textContent=g?'Save '+g+(g===1?' update':' updates'):'Save updates'};
 const histAdd=(h,c,i,s)=>{const L=[...(h.hist||[])],l=L[L.length-1],e={t:Date.now(),d:today(),s,pc:n(h.current),pi:n(h.invested),c:n(c),i:n(i)};if(s==='typed'&&l&&l.s==='typed'&&l.d===e.d){e.pc=l.pc;e.pi=l.pi;L.pop()}return[...L,e].slice(-40)};
-function openImp(){if(!db||!settingsReady){status('Your data is still loading. Try again in a moment.');return}$('imp').classList.add('on');impMsg='';drawImp();$('impF').focus()}
+function openImp(){$('impT').textContent=PEOPLE.length>1?'Update '+me1().name+'’s holdings':'Update from files';if(!db||!settingsReady){status('Your data is still loading. Try again in a moment.');return}$('imp').classList.add('on');impMsg='';drawImp();$('impF').focus()}
 function closeImp(){$('imp').classList.remove('on');impSaw.forEach(q=>URL.revokeObjectURL(q[0]));impSaw=[];IMP.forEach(q=>(q.us||[q.u]).forEach(u=>URL.revokeObjectURL(u)));IMP=[];renderAll()}
 document.addEventListener('click',e=>{if(e.target.closest('[data-imp]'))openImp()});
 $('impX').addEventListener('click',closeImp);$('impC').addEventListener('click',closeImp);$('imp').addEventListener('keydown',e=>{if(e.key==='Escape')closeImp()});
@@ -1533,8 +1754,11 @@ $('impOk').addEventListener('click',async()=>{
     const p={current:n(q.cur),invested:i,asOf:today(),hist,ocr:words,...(add?{mat:[...(h.mat||[]),m]}:{})};H.set(q.hid,{...h,...p});fillRow(q.hid);save(q.hid,p)}
   go.forEach(q=>URL.revokeObjectURL(q.u));IMP=IMP.filter(q=>!go.includes(q));renderAll();setTimeout(keepSnap,300);impMsg=(go.length+nl)+(go.length+nl===1?' holding':' holdings')+' updated. Undo below if something looks wrong.';drawImp();
 });
+/* On someone's very first day, keep that day's record in step with what they enter, so it starts from the full total. */
+let fdT=0;
+function firstDay(){clearTimeout(fdT);if(!snapsReady||!db||readOnly||!H.size)return;const d=today(),r=SNAPS.find(p=>p.date===d);if(!r||!r.auto||SNAPS.some(p=>!p.skip&&p.date<d))return;const t=totals(visible());if(!(t.cur>0)||r.netWorth===t.cur&&r.invested===t.inv)return;fdT=setTimeout(keepSnap,500)}
 function autoSnap(){
-  if(autoSnapDone||!snapsReady||!db||readOnly||!H.size)return;autoSnapDone=true;const d=today();
+  if(autoSnapDone||!snapsReady||!db||readOnly||!H.size||!(totals(visible()).cur>0))return;autoSnapDone=true;const d=today();
   if(SNAPS.some(p=>p.date.slice(0,7)===d.slice(0,7)))return;
   const t=totals(visible());db.doc('snapshots/'+d).set({date:d,netWorth:t.cur,invested:t.inv,auto:true}).catch(onWriteErr);
 }
@@ -1554,7 +1778,7 @@ function makeRow(id){
 <label><span>Current (₹)</span><input data-f="current" type="number" inputmode="decimal" step="any" aria-label="Current value"></label>
 <div class="ret num"></div>
 <label class="dt"><span>Updated</span><input data-f="asOf" type="date" aria-label="Last updated"></label>
-<button type="button" class="del" aria-label="Delete holding">✕</button><div class="au" hidden></div><details class="how pin" hidden><summary></summary><div></div></details>`;
+<button type="button" class="del" aria-label="Delete holding">✕</button><div class="au" hidden></div><details class="how pin" hidden><summary></summary><div></div></details><details class="how shr" hidden><summary>Share or move</summary><div></div></details>`;
   rows.set(id,d);return d;
 }
 function fillRow(id){
@@ -1570,10 +1794,15 @@ function fillRow(id){
   const sr=d.querySelector('.sr');sr.textContent=r.textContent;sr.className='sr num '+(g>=0?'up':'down');
   const pn=d.querySelector('.pin'),P=h.parts||[];pn.hidden=!P.length;if(P.length){pn.querySelector('summary').textContent="What's inside: "+P.length+(P.length===1?' item':' items');pn.querySelector('div').innerHTML=P.slice().sort((a,b)=>n(b.c)-n(a.c)).map(p=>{const g=n(p.c)-n(p.i);return `<div class="pl"><span>${esc(p.n)}</span><b class="num">${esc(inr(n(p.c)))}</b><small>Invested ${esc(inr(n(p.i)))}</small><small class="num ${g>=0?'up':'down'}">${p.k?'':g>=0?'+':'−'}${p.k?'At cost':n(p.i)?(Math.abs(g)/n(p.i)*100).toFixed(1)+'%':''}</small></div>`}).join('')}
   fillAuto(id);
+  const sx=d.querySelector('.shr');sx.hidden=!h.sh&&PEOPLE.length<2;if(h.sh){sx.open=true;sx.querySelector('summary').textContent='Shared: '+h.sh.s+'% is '+me1().name+'’s';sx.querySelector('div').innerHTML=`<p class="note">The whole investment is worth ${esc(inr(h.sh.full))}. Change it on the Family page.</p><button type="button" data-go="family">Open Family</button>`}
+  else if(!sx.contains(document.activeElement)&&PEOPLE.length>1)sx.querySelector('div').innerHTML='<p class="note">Give all of it to one person to move it, or split it to share it.</p>'+splitForm({name:h.name,category:h.category,own:[{p:PID,s:100}]},false);
+  d.querySelectorAll('[data-f],.del').forEach(e=>e.disabled=!!h.sh);if(h.sh)d.querySelector('.au').hidden=true;
   if(readOnly)d.querySelectorAll('input,select,button').forEach(e=>e.disabled=true);
 }
+const SH_OK=['held','bank','nom','where'];
 function save(id,patch){
   if(readOnly||!db)return;
+  if(id.startsWith('~~')){const q=Object.fromEntries(Object.entries(patch).filter(([k])=>SH_OK.includes(k)));if(!Object.keys(q).length)return;status('Saving…');db.put('holdings',id,{...db.raw('holdings').get(id),...q}).then(()=>status('All changes saved')).catch(onWriteErr);return}
   status('Saving…');
   chains[id]=(chains[id]||Promise.resolve()).then(()=>db.doc('holdings/'+id).update(patch)).then(()=>status('All changes saved')).catch(onWriteErr);
 }
@@ -1608,7 +1837,7 @@ $('ledger').addEventListener('click',async e=>{
 let autoDay='';
 async function autoUpdate(){
   if(!db||readOnly||!settingsReady||!H.size||autoDay===today())return;autoDay=today();
-  for(const[id,h]of [...H]){
+  for(const[id,h]of HO()){
     if(h.category==='Fixed Deposit'){const v=autoValue(h);if(v!==null&&v!==n(h.current))applyAuto(id,{})}
     else if(h.category==='Mutual Funds'&&h.mfCode&&n(h.units)>0)try{const p=await mfPrice(h.mfCode);const now=H.get(id);if(now&&(p.navDate!==now.navDate||p.nav!==n(now.nav)))applyAuto(id,p)}catch(_){}
   }
@@ -1970,7 +2199,7 @@ function renderInvest(){
     if(readOnly)box.querySelectorAll('input,select').forEach(e=>e.disabled=true);if(fk)box.querySelector(`select[data-id="${CSS.escape(fk)}"]`)?.focus({preventScroll:true})}
   /* cash */
   let cash=0,fd=0;for(const[,h]of H){if(['Salary / Business Balance','Cash / Savings'].includes(h.category))cash+=n(h.current);if(h.category==='Fixed Deposit')fd+=n(h.current)}
-  const mo=n(S.exp)?cash/n(S.exp):0;$('ivCash').innerHTML=`<div class="meter" style="margin-top:10px"><div><b>${mo.toFixed(1)} months of expenses</b><span>${esc(cr(cash))} in accounts</span></div><div class="bar"><i style="width:${Math.min(100,mo/12*100).toFixed(1)}%"></i></div></div><p class="note">The bar is full at 12 months. Many planners suggest about 6.${fd?' FDs you can break early ('+esc(cr(fd))+' in total) could add to this.':''}</p>`;
+  const mo=n(S.exp)?cash/n(S.exp):0;if($('nfExp')!==document.activeElement)$('nfExp').value=n(S.exp)||'';$('ivCash').innerHTML=!n(S.exp)?`<p class="note">${esc(cr(cash))} in accounts. Add monthly spending to see how long it lasts.</p>`:`<div class="meter" style="margin-top:10px"><div><b>${mo.toFixed(1)} months of expenses</b><span>${esc(cr(cash))} in accounts</span></div><div class="bar"><i style="width:${Math.min(100,mo/12*100).toFixed(1)}%"></i></div></div><p class="note">The bar is full at 12 months. Many planners suggest about 6.${fd?' FDs you can break early ('+esc(cr(fd))+' in total) could add to this.':''}</p>`;
 }
 const ivSet=o=>{S.invest={...iv(),...o};queueSettings();renderInvest()};
 $('ivMix').addEventListener('input',e=>ivSet({mix:+e.target.value}));$('ivYrs').addEventListener('input',e=>ivSet({yrs:+e.target.value}));$('ivMove').addEventListener('click',()=>ivSet({move:!iv().move}));
@@ -1979,10 +2208,10 @@ $('ivRows').addEventListener('change',e=>{const id=e.target.dataset.id,k=e.targe
 fillSettings();renderAll();
 
 /* ---------- tabs ---------- */
-const VIEWS=['home','plan','invest','goals','holdings','history'];
-function show(v){if(!VIEWS.includes(v))v='home';document.body.dataset.view=v;
+const VIEWS=['home','plan','invest','goals','holdings','history','family'];
+function show(v){if(!VIEWS.includes(v)||v==='plan'&&!me1().fire)v='home';document.body.dataset.view=v;
   document.querySelectorAll('.tabs a').forEach(a=>a.setAttribute('aria-current',a.dataset.v===v?'page':'false'));
-  window.scrollTo(0,0);requestAnimationFrame(()=>{renderFire();renderHist();renderInvest()})}
+  window.scrollTo(0,0);personLabel();requestAnimationFrame(()=>{if(v==='family'){renderFamily();return}renderFire();renderHist();renderInvest()})}
 addEventListener('hashchange',()=>show(location.hash.slice(1)));
 document.querySelector('.tabs').addEventListener('click',e=>{const t=e.target.closest('a[data-v]');if(!t)return;e.preventDefault();show(t.dataset.v);try{history.replaceState(null,'','#'+t.dataset.v)}catch(_){}});
 show(location.hash.slice(1));
@@ -1990,23 +2219,34 @@ show(location.hash.slice(1));
 /* ---------- connect (Supabase) ---------- */
 const CFG=window.WEALTH_CONFIG||{};
 let sb=null;
+/* One login holds everyone. An id says who owns the row: "h01" is the first person's, "~amy~h01" is
+   Amy's, "~~h01" is shared. A person's screens only ever see their own rows, plus their part of shared ones. */
+let PEND=0;
+const ownerOf=id=>id.startsWith('~~')?null:id[0]==='~'?id.slice(1,id.indexOf('~',1)):'';
+const bareId=id=>id.startsWith('~~')?id.slice(2):id[0]==='~'?id.slice(id.indexOf('~',1)+1):id;
+const fullId=(pid,id)=>pid?'~'+pid+'~'+id:id;
+const shareOf=(d,pid)=>{const o=(d.own||[]).find(o=>o.p===pid);return o?n(o.s):0};
+const liveV=d=>{const v=d.category==='Fixed Deposit'?autoValue(d):null;return v===null?n(d.current):v};
+function partOf(d,pid){const k=shareOf(d,pid)/100,R=v=>Math.round(n(v)*k),{hist,ocr,rate,start,end,mfCode,units,...o}=d;return{...o,current:R(liveV(d)),invested:R(d.invested),mat:[...(d.mat||[]),...(d.end&&d.category==='Fixed Deposit'?[{d:d.end,a:liveV({...d,end:'',start:d.start})}]:[])].map(m=>({...m,a:R(m.a)})),parts:(d.parts||[]).map(p=>({...p,c:R(p.c),i:R(p.i)})),sh:{s:shareOf(d,pid),full:liveV(d)}}}
 function makeDb(uid){
-  const store={},subs={},loaded={},loading={};
-  const M=c=>store[c]||(store[c]=new Map());
-  const note=c=>(subs[c]||[]).forEach(f=>f());
+  const RAW={},subs={},loaded={},loading={},any=new Set();let pid='';
+  const M=c=>RAW[c]||(RAW[c]=new Map());
+  const note=c=>{(subs[c]||[]).forEach(f=>f());any.forEach(f=>f(c))};
   const snap=(id,d)=>({id,exists:d!==undefined,data:()=>d,metadata:{fromCache:false,hasPendingWrites:false}});
   const fail=e=>({code:'unavailable',message:(e&&e.message)||String(e)});
   async function load(c){const{data,error}=await sb.from('docs').select('id,data').eq('coll',c);if(error)throw error;const m=M(c);m.clear();data.forEach(r=>m.set(r.id,r.data));loaded[c]=true;note(c)}
-  async function put(c,id,d){M(c).set(id,d);note(c);const{error}=await sb.from('docs').upsert({user_id:uid,coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error)}
-  async function del(c,id){M(c).delete(id);note(c);const{error}=await sb.from('docs').delete().eq('user_id',uid).eq('coll',c).eq('id',id);if(error)throw fail(error)}
+  async function put(c,id,d){PEND++;try{M(c).set(id,d);note(c);const{error}=await sb.from('docs').upsert({user_id:uid,coll:c,id,data:d,updated_at:new Date().toISOString()});if(error)throw fail(error)}finally{PEND--}}
+  async function del(c,id){PEND++;try{M(c).delete(id);note(c);const{error}=await sb.from('docs').delete().eq('user_id',uid).eq('coll',c).eq('id',id);if(error)throw fail(error)}finally{PEND--}}
   function sub(c,fn,onErr){(subs[c]||(subs[c]=new Set())).add(fn);if(loaded[c])setTimeout(fn,0);else if(!loading[c])loading[c]=load(c).catch(e=>{loading[c]=null;onErr&&onErr(fail(e))});return()=>subs[c].delete(fn)}
   sb.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs'},p=>{
     const r=(p.new&&p.new.coll)?p.new:p.old;if(!r||!r.coll||(r.user_id&&r.user_id!==uid))return;
     if(p.eventType==='DELETE')M(r.coll).delete(r.id);else M(r.coll).set(r.id,r.data);note(r.coll)}).subscribe();
   const newId=()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
-  const ref=(c,id)=>({id,path:c+'/'+id,set:d=>put(c,id,{...d}),update:p=>put(c,id,{...(M(c).get(id)||{}),...p}),delete:()=>del(c,id),get:async()=>snap(id,M(c).get(id)),onSnapshot:(cb,e)=>sub(c,()=>cb(snap(id,M(c).get(id))),e)});
-  return{doc:p=>{const[c,id]=p.split('/');return ref(c,id)},
-    collection:c=>({doc:id=>ref(c,id||newId()),onSnapshot:(cb,e)=>sub(c,()=>cb({docs:[...M(c)].map(([id,d])=>snap(id,d)),metadata:{fromCache:false}}),e)})};
+  const mine=c=>[...M(c)].flatMap(([id,d])=>ownerOf(id)===pid?[snap(bareId(id),d)]:c==='holdings'&&id.startsWith('~~')&&shareOf(d,pid)>0?[snap(id,partOf(d,pid))]:[]);
+  const ref=(c,id)=>{const F=()=>fullId(pid,id);return{id,path:c+'/'+id,set:d=>put(c,F(),{...d}),update:p=>put(c,F(),{...(M(c).get(F())||{}),...p}),delete:()=>del(c,F()),get:async()=>snap(id,M(c).get(F())),onSnapshot:(cb,e)=>sub(c,()=>cb(snap(id,M(c).get(F()))),e)}};
+  return{load,use:p=>{pid=p},raw:c=>M(c),isLoaded:c=>!!loaded[c],onAny:f=>any.add(f),put,del,newId,
+    doc:p=>{const[c,id]=p.split('/');return ref(c,id)},
+    collection:c=>({doc:id=>ref(c,id||newId()),onSnapshot:(cb,e)=>sub(c,()=>cb({docs:mine(c),metadata:{fromCache:false}}),e)})};
 }
 /* ---------- fingerprint / face lock (WebAuthn, this device only) ---------- */
 const LK='wl_lock_cred';
@@ -2042,14 +2282,19 @@ $('lockBtn').addEventListener('click',async()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!$('lock').classList.contains('on'))hiddenAt=Date.now()}else if(lsGet(LK)&&hiddenAt&&Date.now()-hiddenAt>60000)lockNow()});
 async function afterSignIn(user,fromSaved){me={id:user.id,email:user.email||''};
   if(await bioOk()){$('lockBtn').hidden=false;lockLabel()}
-  if(fromSaved)lockNow()}
+  let sw=0;try{sw=+sessionStorage.getItem('wl_sw');sessionStorage.removeItem('wl_sw')}catch(_){}if(fromSaved&&!(Date.now()-sw<8000))lockNow()}
 
 function showLogin(msg){$('login').classList.add('on');$('loginMsg').textContent=msg||'';setTimeout(()=>$('lg_email').focus(),50)}
-function startData(uid){
-  db=makeDb(uid);$('login').classList.remove('on');$('signOut').hidden=false;
+async function startData(uid){
+  const d0=makeDb(uid);$('login').classList.remove('on');$('signOut').hidden=false;
+  try{await d0.load('settings')}catch(e){status("Can't reach your database. Check your connection, then reopen the app.");return}
+  const pl=d0.raw('settings').get('~~profiles');if(pl&&Array.isArray(pl.list)&&pl.list.length)PEOPLE=pl.list;
+  const w=lsGet('wl_prof')||'';PID=PEOPLE.some(p=>p.id===w)?w:'';d0.use(PID);db=d0;setPerson();
+  if(!me1().fire)S={...S,exp:0,sip:0,step:0};
+  db.onAny(()=>{const q=db.raw('settings').get('~~profiles');if(q&&q.list)PEOPLE=q.list;if(document.body.dataset.view==='family')renderFamily();personLabel()});
   let got=false;const timer=setTimeout(()=>{if(!got)status("Can't reach your database yet. Check your connection.")},10000);
-  db.collection('holdings').onSnapshot(snap=>{applyHoldings(snap);autoUpdate();autoSnap();if(!got){got=true;clearTimeout(timer);status('All changes saved')}},e=>{clearTimeout(timer);status('Your holdings could not be loaded: '+e.message)});
-  db.doc('settings/fire').onSnapshot(snap=>{if(snap.exists)S={...DEF,...snap.data()};settingsReady=true;if(!Q0)Q0=Object.fromEntries(Object.values(FIELDS).map(k=>[k,S[k]]));fillSettings();renderAll();autoUpdate()},()=>{});
+  db.collection('holdings').onSnapshot(snap=>{applyHoldings(snap);autoUpdate();autoSnap();if(!got){got=true;clearTimeout(timer);status('All changes saved');try{const to=sessionStorage.getItem('wl_to');sessionStorage.removeItem('wl_to');if(to)setTimeout(()=>$(to)?.scrollIntoView({block:'start'}),400)}catch(_){}}},e=>{clearTimeout(timer);status('Your holdings could not be loaded: '+e.message)});
+  db.doc('settings/fire').onSnapshot(snap=>{if(snap.exists)S={...DEF,...(me1().fire?{}:{exp:0,sip:0,step:0}),...snap.data()};settingsReady=true;if(!Q0)Q0=Object.fromEntries(Object.values(FIELDS).map(k=>[k,S[k]]));fillSettings();renderAll();autoUpdate()},()=>{});
   db.doc('settings/family').onSnapshot(snap=>{FAM=snap.exists?{...snap.data()}:{};renderFam()},()=>{});
   db.collection('milestones').onSnapshot(snap=>{const seen=new Set();for(const d of snap.docs){seen.add(d.id);const m={...d.data()};const c=cards.get(d.id),ae=document.activeElement;if(c&&c.contains(ae)&&ae.dataset.f&&MSD.has(d.id))m[ae.dataset.f]=MSD.get(d.id)[ae.dataset.f];MSD.set(d.id,m)}for(const id of [...MSD.keys()])if(!seen.has(id))MSD.delete(id);$('cardsEmpty').textContent='No milestones yet. Start with "Plan my milestones".';renderAll()},()=>{});
   db.collection('snapshots').onSnapshot(snap=>{SNAPS=snap.docs.map(d=>d.data()).filter(p=>p&&typeof p.date==='string');snapsReady=true;renderHist();renderOverview();autoSnap()},()=>{});
