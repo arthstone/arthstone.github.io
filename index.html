@@ -397,10 +397,13 @@ body.hide input[type=number]{filter:blur(7px)}
 .wf .h{position:relative;height:160px;display:block;border-bottom:1px solid var(--mute)}.wf i{position:absolute;left:12%;right:12%;border-radius:4px 4px 0 0;min-height:3px}
 .wf b{color:var(--ink);font-weight:600;font-size:14px}.wf [aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:2px}
 .say2{font-size:14px;color:var(--mute);min-height:2.9em;margin:12px 0 0}.say2 b{color:var(--ink);font-weight:600}
-#tm{position:relative;height:300px;margin-top:4px}
-#tm button{position:absolute;padding:6px 8px;min-height:0;border:0;border-radius:6px;overflow:hidden;text-align:start;display:block;line-height:1.2;font-size:13px;transition:opacity .2s}
-#tm button b{display:block;font-weight:600}#tm button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:-2px}#tm .dim{opacity:.25}
-.tk{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.tk button{min-height:44px;padding:4px 11px;font-size:13px;display:flex;align-items:center;gap:7px;border-radius:22px;background:transparent}.tk i{width:10px;height:10px;border-radius:3px}.tk button[aria-pressed=true]{border-color:var(--ink)}
+.og b.num{font-weight:500}
+
+.lens{margin-top:12px}.og .lens button{flex:1;padding:8px 4px}
+#tm{max-width:290px;margin:4px auto 0}#tm svg{display:block;width:100%;height:auto;overflow:visible}#tm path{cursor:pointer;transition:opacity .25s;stroke:var(--panel);stroke-width:1.5}
+.tk{margin-top:8px}.tk>button{width:100%;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;min-height:52px;font-size:15px;text-align:start;background:transparent;display:grid;grid-template-columns:12px minmax(0,1fr) auto 3.2em 12px;gap:10px;align-items:center}.tk>button:first-child{border-top:0}
+.tk i{width:12px;height:12px;border-radius:3px}.tk .v{color:var(--mute);font-size:14px}.tk>button b{text-align:end}.tk .c{width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg);transition:transform .2s}.tk [aria-expanded=true] .c{transform:rotate(-135deg)}
+.tk .in{padding:0 0 12px 22px;display:grid;gap:10px}.tk .in div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font-size:14px}.tk .in small{font-size:13px;color:var(--mute)}.tk .in small:last-child{text-align:end}
 .dv{display:grid;margin-top:10px}.dv button{border:0;background:transparent;padding:5px 0;display:grid;gap:4px;text-align:start;min-height:44px;border-radius:6px}
 .dv .l{display:flex;justify-content:space-between;gap:10px;font-size:14px}.dv .x{position:relative;display:block;height:8px;background:linear-gradient(var(--mute),var(--mute)) var(--z) 0/1px 100% no-repeat}
 .dv .x i{position:absolute;top:0;height:8px;min-width:2px;transition:left .4s,width .4s}.dv small{font-size:13px;color:var(--mute)}
@@ -434,7 +437,9 @@ body.hide input[type=number]{filter:blur(7px)}
       </div>
     </div>
     <div class="pcard"><div class="phead"><h2 class="ot">What changed</h2><select id="chSel" aria-label="Compare with"></select></div><div id="chg"></div></div>
-    <div class="pcard"><h2 class="ot">Where it sits</h2><p class="note" id="allocLede" style="margin:4px 0 0"></p><p class="say2" id="tmSay" aria-live="polite"></p><div id="tm"></div><div class="tk" id="alloc"></div></div>
+    <div class="pcard"><h2 class="ot">How spread out you are</h2>
+      <div class="seg lens" role="group" aria-label="View by" id="lens"><button type="button" data-l="type">Type</button><button type="button" data-l="risk">Risk</button><button type="button" data-l="plat">Platform</button><button type="button" data-l="reach">Access</button></div>
+      <p class="say2" id="tmSay" aria-live="polite"></p><div id="tm"></div><div class="tk" id="alloc"></div></div>
     <div class="pcard"><div class="phead"><h2 class="ot">Gain or loss</h2><div class="seg" role="group" aria-label="Show gains in" id="dvU"><button type="button" data-u="r">₹</button><button type="button" data-u="p">%</button></div></div><div class="dv" id="dv"></div></div>
     <div class="pcard wide"><div class="phead"><h2 class="ot">Goals</h2><button type="button" class="qb" data-go="goals">Open goals</button></div><div id="ovG"></div></div>
   </div>
@@ -999,33 +1004,39 @@ const CLS={'Fixed Deposit':'Fixed deposits','Debt / Bonds':'Bonds','Bonds + Gold
 const clsOf=h=>{if(CLS[h.category])return CLS[h.category];const t=h.name||'';return /gold|silver/i.test(t)?'Gold and silver':/bond/i.test(t)?'Bonds':/\bfd\b|deposit/i.test(t)?'Fixed deposits':/\bbank\b|saving/i.test(t)?'Cash':'Other'};
 const mixed=h=>/gold|silver/i.test(h.name||'')&&/bond/i.test(h.name||'');
 const KC={'Fixed deposits':'--k1','Bonds':'--k2','Funds and shares':'--k3','Gold and silver':'--k4','NPS':'--k5','Cash':'--k6','Provident fund':'--k7','Owed to you':'--k8'};
-const colOf=k=>'var('+(KC[k]||'--mute')+')';
-/* Squarified treemap: items are [key,value] sorted large to small; returns boxes. */
-function squares(items,x,y,w,h){
-  const out=[];let L=items.slice(),left=L.reduce((a,q)=>a+q[1],0);
-  while(L.length&&w>0&&h>0){const k=w*h/left,side=Math.min(w,h);let row=[],sum=0,best=Infinity;
-    for(const q of L){const s2=(sum+q[1])*k,t=s2/side,wr=Math.max(...[...row,q].map(r=>{const e=r[1]*k/t;return Math.max(e/t,t/e)}));if(row.length&&wr>best)break;row.push(q);sum+=q[1];best=wr}
-    const t=sum*k/side;let o=0;for(const r of row){const e=r[1]*k/t;out.push(w>=h?[r[0],x,y+o,t,e]:[r[0],x+o,y,e,t]);o+=e}
-    if(w>=h){x+=t;w-=t}else{y+=t;h-=t}left-=sum;L=L.slice(row.length)}
-  return out;
+/* Spread: inner ring is the group, outer ring is each holding inside it. */
+const RISK3={'Funds and shares':'Moves with markets','NPS':'Moves with markets','Gold and silver':'Gold and silver','Property':'Property','Other':'Other','Owed to you':'Owed to you'},
+ REACH={'Cash':'Ready now','Fixed deposits':'Break early, may cost','Bonds':'Sell or wait','Funds and shares':'Sell in days','Gold and silver':'Sell in days','NPS':'Locked till later','Provident fund':'Locked till later','Property':'Slow to sell','Owed to you':'When you’re repaid','Other':'Other'},
+ LC={'Earns interest':'--k1','Moves with markets':'--k3','Ready now':'--k6','Break early, may cost':'--k1','Sell or wait':'--k2','Sell in days':'--k3','Locked till later':'--k7','When you’re repaid':'--k8'};
+let lens='type',tmC='';
+function groupsOf(){
+  const L=visible().filter(([,h])=>n(h.current)>0),w1=h=>(String(h.name||'').trim().split(/\s+/)[0]||'Untitled'),cnt={};L.forEach(([,h])=>{const k=w1(h).toLowerCase();cnt[k]=(cnt[k]||0)+1});
+  const f={type:clsOf,risk:h=>RISK3[clsOf(h)]||'Earns interest',reach:h=>REACH[clsOf(h)]||'Other',plat:h=>cnt[w1(h).toLowerCase()]>1?w1(h):h.name||'Untitled'}[lens],by=new Map();
+  for(const[id,h]of L){const k=f(h);if(!by.has(k))by.set(k,[]);by.get(k).push([id,n(h.current)])}
+  let G=[...by].map(([k,q])=>[k,q.reduce((a,x)=>a+x[1],0),q.sort((a,b)=>b[1]-a[1])]).sort((a,b)=>b[1]-a[1]);
+  if(G.length>8){const r=G.slice(7);G=[...G.slice(0,7),['Everything else',r.reduce((a,g)=>a+g[1],0),r.flatMap(g=>g[2]).sort((a,b)=>b[1]-a[1])]]}
+  return G.map((g,i)=>[...g,'var('+(lens==='plat'?(g[0]==='Everything else'?'--mute':'--k'+(i+1)):KC[g[0]]||LC[g[0]]||'--mute')+')']);
 }
-let tmId='',tmC='';
 function renderAlloc(){
-  const by=new Map();let sum=0;for(const[id,h]of H){const v=n(h.current);if(v<=0)continue;const k=clsOf(h);if(!by.has(k))by.set(k,[]);by.get(k).push([id,v]);sum+=v}
-  const g=Math.round(growShare()*100),C=[...by].map(([k,L])=>[k,L.reduce((a,q)=>a+q[1],0),L.sort((a,b)=>b[1]-a[1])]).sort((a,b)=>b[1]-a[1]),pc=v=>(v/sum*100).toFixed(v/sum<.01?1:0)+'%';
-  $('allocLede').textContent=sum?g+'% can grow with markets (funds, shares, NPS). '+(100-g)+'% is steadier or in gold.':'';
+  document.querySelectorAll('#lens button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===lens));
+  const G=groupsOf(),sum=G.reduce((a,g)=>a+g[1],0),pc=v=>(v/sum*100).toFixed(v/sum<.01?1:0)+'%',gl=q=>{const d=n(q.current)-n(q.invested);return Math.round(d)===0?'No gain or loss':(d>0?'Up ':'Down ')+cr(Math.abs(d))};
   if(!sum){$('tm').innerHTML='';$('alloc').innerHTML='<p class="note">No holdings yet.</p>';$('tmSay').textContent='';return}
-  if(tmC&&!by.has(tmC))tmC='';if(tmId&&!H.has(tmId))tmId='';
-  const box=$('tm'),W=box.clientWidth||320,HH=300,f=document.activeElement&&box.contains(document.activeElement)?document.activeElement.dataset.id:'';
-  box.innerHTML=squares(C,0,0,W,HH).flatMap(([k,x,y,w,h])=>squares(by.get(k),x,y,w,h).map(([id,a,b,c,d])=>{const q=H.get(id),on=tmId===id;
-    return `<button type="button" data-id="${esc(id)}" class="${tmC&&tmC!==k?'dim':''}" aria-pressed="${on}" aria-label="${esc((q.name||'Untitled')+', '+cr(n(q.current))+', '+pc(n(q.current)))}" style="left:${a+1}px;top:${b+1}px;width:${Math.max(1,c-2)}px;height:${Math.max(1,d-2)}px;${c<30||d<24?'padding:0;':''}background:color-mix(in srgb,${colOf(k)} 38%,var(--panel));box-shadow:inset 0 3px 0 ${colOf(k)}">${c>=74&&d>=52?`<b>${esc(q.name||'Untitled')}</b>${d>=70?esc(pc(n(q.current))):''}`:''}</button>`})).join('');
-  if(f)box.querySelector(`[data-id="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
-  $('alloc').innerHTML=C.map(([k,v])=>`<button type="button" data-c="${esc(k)}" aria-pressed="${tmC===k}"><i style="background:${colOf(k)}"></i>${esc(k)} <b class="num">${pc(v)}</b></button>`).join('');
-  const q=H.get(tmId),ck=C.find(c=>c[0]===tmC);
-  $('tmSay').innerHTML=q?`<b>${esc(q.name||'Untitled')}</b><br>${esc(cr(n(q.current)))}, ${pc(n(q.current))} of your money. ${n(q.current)>=n(q.invested)?'Up':'Down'} ${esc(cr(Math.abs(n(q.current)-n(q.invested))))}.`:ck?`<b>${esc(ck[0])}</b><br>${esc(cr(ck[1]))}, ${pc(ck[1])} of your money, in ${ck[2].length} ${ck[2].length===1?'holding':'holdings'}.`:'Tap any block to see that holding, or a type below to pick it out.';
+  if(!G.some(g=>g[0]===tmC))tmC='';
+  const pt=(r,t)=>(130+r*Math.sin(t)).toFixed(2)+' '+(130-r*Math.cos(t)).toFixed(2),arc=(r0,r1,a,b)=>{b=Math.min(b,a+6.2831);const L=b-a>Math.PI?1:0;return `M${pt(r1,a)}A${r1} ${r1} 0 ${L} 1 ${pt(r1,b)}L${pt(r0,b)}A${r0} ${r0} 0 ${L} 0 ${pt(r0,a)}Z`};
+  let t=0,g='';for(const[k,v,L,c]of G){const a=t,b=t+=v/sum*2*Math.PI,on=!tmC||tmC===k,o=on?1:.22,D=`data-c="${esc(k)}"`;
+    g+=`<path ${D} d="${arc(66,tmC===k?104:100,a,b)}" fill="${c}" opacity="${o}"/>`;let u=a;for(const[,x]of L){const e=u+x/sum*2*Math.PI;g+=`<path ${D} d="${arc(tmC===k?107:103,tmC===k?124:117,u,e)}" fill="color-mix(in srgb,${c} 55%,var(--panel))" opacity="${o}"/>`;u=e}
+    if(v/sum>=.07){const m=(a+b)/2;g+=`<text x="${130+83*Math.sin(m)}" y="${134-83*Math.cos(m)}" text-anchor="middle" font-size="13" font-weight="600" fill="#fff" stroke="#0008" stroke-width="2.5" paint-order="stroke" pointer-events="none" opacity="${o}">${pc(v)}</text>`}}
+  const s=G.find(q=>q[0]===tmC)||G[0],W=s[0].split(' '),mid=Math.ceil(W.length/2),ln=s[0].length>13&&W.length>1?[W.slice(0,mid).join(' '),W.slice(mid).join(' ')]:[s[0].length>17?s[0].slice(0,16)+'…':s[0]];
+  $('tm').innerHTML=`<svg viewBox="0 0 260 260" aria-hidden="true">${g}<g text-anchor="middle" pointer-events="none"><text x="130" y="${ln.length>1?126:132}" font-family="Fraunces,serif" font-weight="600" font-size="32" fill="var(--ink)">${pc(s[1])}</text>${ln.map((x,i)=>`<text x="130" y="${(ln.length>1?145:152)+i*15}" font-size="13" fill="var(--mute)">${esc(x)}</text>`).join('')}</g></svg>`;
+  const top=G[0],all=G.flatMap(q=>q[2]).sort((a,b)=>b[1]-a[1]),t3=all.slice(0,3).reduce((a,x)=>a+x[1],0),lk=(G.find(q=>q[0]==='Locked till later')||[0,0])[1],rd=(G.find(q=>q[0]==='Ready now')||[0,0])[1];
+  $('tmSay').innerHTML={type:`<b>${esc(top[0])} are your biggest type, at ${pc(top[1])}.</b><br>Your three largest holdings make up ${pc(t3)}.`,
+    risk:`<b>${pc((G.find(q=>q[0]==='Moves with markets')||[0,0])[1])} moves with markets.</b><br>${pc((G.find(q=>q[0]==='Earns interest')||[0,0])[1])} earns interest, which is steadier but can trail inflation.`,
+    plat:`<b>${pc(top[1])} sits under “${esc(top[0])}”.</b><br>Grouped by the first word of each name. One platform can still hold several banks.`,
+    reach:`<b>${pc(rd)} is ready now, and ${pc(lk)} is locked till later.</b><br>The rest needs a sale, a wait or an early exit.`}[lens];
+  $('alloc').innerHTML=G.map(([k,v,L,c])=>`<button type="button" data-c="${esc(k)}" aria-expanded="${tmC===k}"><i style="background:${c}"></i><span>${esc(k)}</span><span class="v num">${esc(cr(v))}</span><b class="num">${pc(v)}</b><span class="c"></span></button>${tmC===k?`<div class="in">${L.map(([id,x])=>`<div><span>${esc(H.get(id).name||'Untitled')}</span><span class="num">${esc(cr(x))}</span><small>${esc(gl(H.get(id)))}</small><small>${pc(x)}</small></div>`).join('')}</div>`:''}`).join('');
 }
-$('tm').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;tmId=tmId===b.dataset.id?'':b.dataset.id;tmC='';renderAlloc()});
-$('alloc').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;tmC=tmC===k?'':k;tmId='';renderAlloc();$('alloc').querySelector(`[data-c="${CSS.escape(k)}"]`)?.focus({preventScroll:true})});
+$('lens').addEventListener('click',e=>{const b=e.target.closest('button');if(b){lens=b.dataset.l;tmC='';renderAlloc()}});
+for(const id of['tm','alloc'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const k=b.dataset.c;tmC=tmC===k?'':k;renderAlloc();if(id==='alloc')$('alloc').querySelector(`[data-c="${CSS.escape(k)}"]`)?.focus({preventScroll:true})});
 /* gain or loss by holding */
 let dvUnit='r',dvId='';
 function renderGains(){
@@ -1144,7 +1155,7 @@ B.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(e
 $('pthR').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pthY=+b.dataset.y;pthOff();renderPath()});
 for(const id of['wiSip','wiExp'])$(id).addEventListener('input',()=>{WI={sip:+$('wiSip').value,exp:+$('wiExp').value};if(WI.sip===n(S.sip)&&WI.exp===n(S.exp))WI=null;renderPath()});
 $('wiReset').addEventListener('click',()=>{WI=null;$('wiReset').blur();$('wiSip').value=n(S.sip);$('wiExp').value=n(S.exp);renderPath()});
-{let w=0;new ResizeObserver(()=>{const v=$('allocation').clientWidth;if(v&&v!==w){w=v;renderPath();renderAlloc()}}).observe($('allocation'))}
+{let w=0;new ResizeObserver(()=>{const v=$('allocation').clientWidth;if(v&&v!==w){w=v;renderPath()}}).observe($('allocation'))}
 const readyCash=()=>{let c=0;for(const[,h]of H)if(clsOf(h)==='Cash')c+=n(h.current);return c};
 const pastSnaps=()=>SNAPS.filter(p=>p.date<today()).sort((a,b)=>a.date<b.date?1:-1);
 let attAll=false,chPick='',wfK=1;
