@@ -1156,7 +1156,7 @@ function renderPath(){
   const df=h0!==null&&h1!==null?(h0-h1)/12:null;
   $('wiSay').textContent=!WI?'Move the sliders to try a change. Nothing is saved.':df===null?'Your saved plan: '+(h0===null?'not reached':'age '+age(h0).toFixed(1))+'.':Math.abs(df)<.05?'Same as your saved plan.':Math.abs(df).toFixed(1)+' years '+(df>0?'sooner':'later')+' than your saved plan.';
   const E=Math.min(CAP,pthY?pthY*12:Math.max(60,(Math.max(h0===null?CAP:h0,h1===null?CAP:h1))+36));
-  const past=[...SNAPS].filter(p=>p.date<today()).map(p=>({m:-ageDays(p.date)/30.44,v:n(p.netWorth),d:p.date})).sort((x,y)=>x.m-y.m);
+  const past=[...SNAPS].filter(p=>!p.skip&&p.date<today()).map(p=>({m:-ageDays(p.date)/30.44,v:n(p.netWorth),d:p.date})).sort((x,y)=>x.m-y.m);
   const m0=past.length?past[0].m:0,HT=270,pl=8,pr=10,pt=30,pb=28,rv=(q,m)=>q[m]/I[m],goal=m=>C.goal[m]/I[m];
   let mx=0;for(let m=0;m<=E;m++)mx=Math.max(mx,rv(a,m),rv(a0,m));const gmx=goal(0);if(gmx<mx*1.6||!pthY)mx=Math.max(mx,gmx);past.forEach(p=>mx=Math.max(mx,p.v));mx*=1.06;
   const x=m=>pl+(W-pl-pr)*(m-m0)/(E-m0),y=v=>pt+(HT-pt-pb)*(1-v/mx),st=Math.max(1,Math.floor(E/120));
@@ -1196,7 +1196,7 @@ for(const id of['wiSip','wiExp'])$(id).addEventListener('input',()=>{WI={sip:+$(
 $('wiReset').addEventListener('click',()=>{WI=null;$('wiReset').blur();$('wiSip').value=n(S.sip);$('wiExp').value=n(S.exp);renderPath()});
 {let w=0;new ResizeObserver(()=>{const v=$('allocation').clientWidth;if(v&&v!==w){w=v;renderPath()}}).observe($('allocation'))}
 const readyCash=()=>{let c=0;for(const[,h]of H)if(clsOf(h)==='Cash')c+=n(h.current);return c};
-const pastSnaps=()=>SNAPS.filter(p=>p.date<today()).sort((a,b)=>a.date<b.date?1:-1);
+const pastSnaps=()=>SNAPS.filter(p=>!p.skip&&p.date<today()).sort((a,b)=>a.date<b.date?1:-1);
 let attAll=false,chPick='',wfK=1;
 function attention(){
   const L=[],{r,per}=safety(),nm=id=>(H.get(id)||{}).name||'Untitled',add=(t,d,go,b,to)=>L.push({t,d,go,b,to});
@@ -1223,8 +1223,8 @@ function renderOverview(){
   $('eye').textContent=HIDE?'Show amounts':'Hide amounts';$('eye').setAttribute('aria-pressed',HIDE);document.body.classList.toggle('hide',HIDE);
   if(!H.size){for(const k of['nwD','att','chg','ovG','attN','kCashS'])$(k).textContent='';$('kCash').textContent='—';$('chSel').hidden=true;$('attMore').hidden=true;return}
   /* net worth line and cash */
-  const last=ps[0],sg=v=>(v>=0?'+':'')+cr(v),ds=visible().map(([,h])=>h.asOf).filter(Boolean).sort();
-  $('nwD').innerHTML=(last?`<b class="${t.cur>=last.netWorth?'up':'down'}">${esc(sg(t.cur-n(last.netWorth)))}</b> <span>since ${esc(fmtDate(last.date))}</span><br>`:'')+(ds.length?`<span>Values entered ${esc(ds[0]===ds[ds.length-1]?fmtDate(ds[0]):fmtDate(ds[0])+' to '+fmtDate(ds[ds.length-1]))}</span>`:'');
+  const now0=SNAPS.find(p=>!p.skip&&p.date===today()),last=ps[0]||now0,sg=v=>(v>=0?'+':'')+cr(v),ds=visible().map(([,h])=>h.asOf).filter(Boolean).sort();
+  $('nwD').innerHTML=(last?`<b class="${Math.round(t.cur-n(last.netWorth))===0?'':t.cur>last.netWorth?'up':'down'}">${Math.round(t.cur-n(last.netWorth))===0?(HIDE?'₹••••':'₹0'):esc(sg(t.cur-n(last.netWorth)))}</b> <span>since ${esc(fmtDate(last.date))}</span><br>`:'')+(ds.length?`<span>Values entered ${esc(ds[0]===ds[ds.length-1]?fmtDate(ds[0]):fmtDate(ds[0])+' to '+fmtDate(ds[ds.length-1]))}</span>`:'');
   const c=readyCash();$('kCash').textContent=cr(c);$('kCashS').textContent=n(S.exp)?(c/n(S.exp)).toFixed(1)+' months of spending':'';
   /* attention */
   const A=attention();$('attN').textContent=A.length?A.length+(A.length===1?' item':' items'):'';
@@ -1232,7 +1232,8 @@ function renderOverview(){
   $('attMore').hidden=A.length<=3;$('attMore').textContent=attAll?'Show fewer':'Show '+(A.length-3)+' more';
   /* what changed */
   const sel=$('chSel');sel.hidden=!ps.length;
-  if(!ps.length)$('chg').innerHTML='<p class="note">Your first monthly record is saved automatically. Changes show here from next month.</p>';
+  if(!ps.length&&now0)$('chg').innerHTML='<div class="chT">'+(HIDE?'₹••••':'₹0')+'</div><p class="note">Fresh start on '+esc(fmtDate(now0.date))+'. New money and returns will build up here from tomorrow.</p>';
+  else if(!ps.length)$('chg').innerHTML='<p class="note">Your first monthly record is saved automatically. Changes show here from next month.</p>';
   else{
     const def=(ps.find(p=>ageDays(p.date)>=28)||ps[ps.length-1]).date;if(!ps.some(p=>p.date===chPick))chPick=def;
     if(sel!==document.activeElement||sel.options.length!==ps.length)sel.innerHTML=ps.map(p=>`<option value="${esc(p.date)}">Since ${esc(fmtDate(p.date))}</option>`).join('');sel.value=chPick;
@@ -1678,9 +1679,9 @@ for(const[id,k]of Object.entries(FIELDS)){
 
 /* ---------- history ---------- */
 function renderHist(){
-  const s=[...SNAPS].sort((a,b)=>a.date.localeCompare(b.date));
-  $('snaps').innerHTML=s.length?'<div><span>Date</span><span>Net worth</span><span>Change</span></div>'+s.slice().reverse().map((p,i,arr)=>{const prev=arr[i+1];const ch=prev?n(p.netWorth)-n(prev.netWorth):null;
-    return `<div><span>${esc(fmtDate(p.date))}</span><span class="num">${esc(cr(n(p.netWorth)))}</span><span class="num ${ch===null?'':ch>=0?'up':'down'}">${ch===null?'—':esc((ch>=0?'+':'')+cr(ch))}</span></div>`}).join(''):'<div class="empty" style="display:block;border:0">No snapshots yet.</div>';
+  const al=[...SNAPS].sort((a,b)=>a.date.localeCompare(b.date)),s=al.filter(p=>!p.skip);
+  $('snaps').innerHTML=al.length?'<div><span>Date</span><span>Net worth</span><span>Change</span></div>'+al.slice().reverse().map((p,i,arr)=>{const prev=arr[i+1];const ch=prev&&!p.skip&&!prev.skip?n(p.netWorth)-n(prev.netWorth):null;
+    return `<div><span>${esc(fmtDate(p.date))}${p.skip?'<br><small style="color:var(--mute)">Before correction</small>':''}</span><span class="num">${esc(cr(n(p.netWorth)))}</span><span class="num ${ch===null?'':ch>=0?'up':'down'}">${ch===null?'—':esc((ch>=0?'+':'')+cr(ch))}</span></div>`}).join(''):'<div class="empty" style="display:block;border:0">No snapshots yet.</div>';
   const svg=$('hist');
   if(s.length<2){svg.style.display='none';return}
   svg.style.display='block';
