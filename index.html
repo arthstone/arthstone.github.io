@@ -73,6 +73,7 @@ label span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
         <div class="kpi"><div class="k">Gain</div><div class="v num" id="kGain">—</div><div class="s num" id="kGainS"></div></div>
         <div class="kpi"><div class="k">Ready cash</div><div class="v num" id="kCash">—</div><div class="s" id="kCashS"></div></div>
       </div>
+      <button type="button" class="pri" data-imp style="margin-top:14px">Update from screenshot or report</button>
       <div class="stale" id="stale"></div>
     </div>
     <div class="pcard att"><div class="phead"><h2 class="ot">Needs attention</h2><span class="note" id="attN" style="margin:0"></span></div><div id="att"></div><button type="button" class="qb" id="attMore" hidden></button></div>
@@ -383,7 +384,7 @@ body.hide input[type=number]{filter:blur(7px)}
 #ringArc{transition:stroke-dasharray .7s ease}.og .bar i,.wf i{transition:width .4s ease,height .4s ease,bottom .4s ease}
 .pt1{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:24px;align-items:center;margin-top:12px}
 @media(max-width:820px){.pt1{grid-template-columns:minmax(0,1fr);gap:14px}}
-#pthCard{scroll-margin-top:64px}#pthBox{position:relative;touch-action:pan-y;cursor:crosshair}#pth{display:block;width:100%;height:270px;overflow:visible}
+#pthCard,#dueCard,#fam{scroll-margin-top:64px}#pthBox{position:relative;touch-action:pan-y;cursor:crosshair}#pth{display:block;width:100%;height:270px;overflow:visible}
 #pthBox:focus-visible{outline:2px solid var(--gold);outline-offset:4px;border-radius:8px}
 #pthTip{position:absolute;top:0;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;line-height:1.45;white-space:nowrap;box-shadow:0 6px 18px rgba(0,0,0,.22)}#pthTip b{display:block;font-size:16px}
 #pthTip span{color:var(--mute)}
@@ -441,6 +442,9 @@ body.hide input[type=number]{filter:blur(7px)}
       <div class="seg lens" role="group" aria-label="View by" id="lens"><button type="button" data-l="type">Type</button><button type="button" data-l="risk">Risk</button><button type="button" data-l="plat">Platform</button><button type="button" data-l="reach">Access</button></div>
       <p class="say2" id="tmSay" aria-live="polite"></p><div id="tm"></div><div class="tk" id="alloc"></div></div>
     <div class="pcard"><div class="phead"><h2 class="ot">Gain or loss</h2><div class="seg" role="group" aria-label="Show gains in" id="dvU"><button type="button" data-u="r">₹</button><button type="button" data-u="p">%</button></div></div><div class="dv" id="dv"></div></div>
+    <div class="pcard wide" id="dueCard"><div class="phead"><h2 class="ot">Coming due</h2><button type="button" class="qb" id="dueAdd" aria-expanded="false">Add a maturity date</button></div>
+      <form id="dueF" hidden><label><span>Holding</span><select id="dueH"></select></label><label><span>Matures on</span><input type="date" id="dueD" required></label><label><span>Amount you’ll get (₹)</span><input type="number" id="dueA" inputmode="decimal" min="1" step="any" required></label><label><span>Bank or issuer (optional)</span><input type="text" id="dueN" maxlength="60"></label><button type="submit" class="pri">Add</button></form>
+      <div id="due"></div></div>
     <div class="pcard wide"><div class="phead"><h2 class="ot">Goals</h2><button type="button" class="qb" data-go="goals">Open goals</button></div><div id="ovG"></div></div>
   </div>
 </section>
@@ -485,9 +489,28 @@ body.hide input[type=number]{filter:blur(7px)}
   <div class="ltot" id="ltot"></div>
   <div class="acts">
     <button type="button" class="pri" id="addBtn">+ Add holding</button>
+    <button type="button" data-imp>Update from screenshot or report</button>
     <button type="button" id="csvBtn">Copy as CSV</button>
   </div>
   <textarea id="csvBox" readonly aria-label="Holdings as CSV"></textarea>
+</section>
+<style>
+#dueF,.fmG{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;align-items:end;margin:12px 0}#dueF[hidden]{display:none}
+#dueF span,.fmG span,.ic label span{display:block;font-size:13px;color:var(--mute);margin-bottom:4px}
+.dm{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:14px 0 8px}.dm button{border:0;background:transparent;padding:0;min-height:0;font-size:12px;color:var(--mute);border-radius:6px;display:grid;gap:5px}
+.dm .h{display:flex;align-items:flex-end;height:84px;border-bottom:1px solid var(--line)}.dm i{display:block;width:100%;background:var(--gold);border-radius:4px 4px 0 0;transition:height .4s}.dm [aria-pressed=true]{color:var(--ink);font-weight:600}.dm [aria-pressed=true] i{outline:2px solid var(--ink);outline-offset:1px}
+.dr{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.dr b{font-weight:600;font-size:15px;display:block}.dr span{font-size:14px;color:var(--mute)}.dr a{color:var(--gold);font-weight:600;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;min-height:44px}.dr .n{text-align:end}.dr button{padding:0;width:44px;color:var(--mute);background:transparent;border:0}
+#fam .fr{border-top:1px solid var(--line)}#fam summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;min-height:52px;align-items:center;font-size:15px}#fam summary::-webkit-details-marker{display:none}#fam summary span:last-child{font-size:14px;color:var(--mute)}
+#famT{width:100%;min-height:180px;display:none;margin-top:12px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit;font-size:14px}
+</style>
+<section id="fam" data-tab="holdings">
+  <h2>Family file</h2>
+  <p class="lede">So the people who matter can find everything if you can’t help them. Don’t write passwords, PINs or full account numbers here.</p>
+  <div class="meter" id="famP" style="margin-bottom:10px"></div>
+  <div class="fmG"><label><span>Who to call first</span><input type="text" id="fm_contact" data-m="contact" maxlength="120" placeholder="Name and phone"></label><label><span>Where papers are kept</span><input type="text" id="fm_docs" data-m="docs" maxlength="160" placeholder="For example, blue folder at home"></label><label><span>Insurance and other notes</span><input type="text" id="fm_note" data-m="note" maxlength="240"></label></div>
+  <div id="famR"></div>
+  <div class="acts" style="margin-top:14px"><button type="button" class="pri" id="famC">Copy family file</button></div>
+  <textarea id="famT" readonly aria-label="Family file as text"></textarea>
 </section>
 
 <style>
@@ -560,6 +583,22 @@ body.hide input[type=number]{filter:blur(7px)}
     <p class="note" style="margin:0">These are calculations from your answers, not financial advice.</p>
   </div>
   <div class="nf"><button type="button" id="nReset">Reset</button><button type="button" class="pri" id="nSave">Save as my target</button></div>
+</div></div>
+<style>
+#imp{position:fixed;inset:0;z-index:49;background:rgba(5,8,12,.6);display:none;align-items:center;justify-content:center;padding:14px}#imp.on{display:flex}
+#imp .nh .r1{grid-template-columns:minmax(0,1fr) auto}#imp .nf{grid-template-columns:1fr 2fr}
+#impPick{display:grid;gap:6px;justify-items:center;text-align:center;border:2px dashed var(--line);border-radius:14px;padding:22px 14px;cursor:pointer}#impPick:focus-within,#impPick.over{border-color:var(--gold)}#impPick b{font-size:17px;color:var(--gold)}#impPick input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}#impPick span{font-size:14px;color:var(--mute)}
+.ic{border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px}.ic>button.th{padding:0;border-radius:8px;overflow:hidden;height:150px;border:1px solid var(--line)}.ic img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}.ic.xl{grid-template-columns:minmax(0,1fr)}.ic.xl>button.th{height:auto}
+.ic .fs{display:grid;gap:10px;align-content:start}.ic .f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}.ic .df{font-size:14px;margin:0;color:var(--mute)}.ic .df b{color:var(--ink);font-weight:600}.ic .wn{color:var(--down);font-size:14px;margin:0}.ic .rm{justify-self:start;border:0;background:transparent;color:var(--mute);padding:0;font-size:14px}
+.lgp{border-top:1px solid var(--line);padding-top:12px}.ic .bd{margin:10px 0 4px}.lr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 8px;padding:10px 0;border-top:1px solid var(--line)}.lr .nmr{grid-column:1/-1;display:flex;gap:10px;align-items:center;font-size:15px}.lr .nmr b{font-weight:600}.lr .nmr input{width:22px;height:22px;min-height:22px;flex:none}.lr.off{opacity:.5}
+.pin{grid-column:1/-1}.pl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.pl b{font-weight:500}.pl small{font-size:13px;color:var(--mute)}.pl small:last-child{text-align:end}.pl .up{color:var(--up)}.pl .down{color:var(--down)}
+.lg{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px;align-items:center}.lg span{color:var(--mute)}.lg button{font-size:14px;color:var(--gold);padding:4px 12px}
+</style>
+<div id="imp" role="dialog" aria-modal="true" aria-labelledby="impT"><div class="nb">
+  <div class="nh"><div class="r1"><div><h3 id="impT">Update from files</h3><span>Read on this device. Your files are never uploaded or saved.</span></div><button type="button" id="impX" aria-label="Close">✕</button></div></div>
+  <div class="nc"><label id="impPick"><input type="file" id="impF" accept="image/*,application/pdf,.pdf,.xlsx,.csv" multiple><b>Choose screenshots or reports</b><span>A screen from your bank, FD, gold, stock or fund app, or a holdings report as PDF, Excel or CSV.</span></label>
+    <p class="note" id="impS" role="status" style="margin:0"></p><div id="impL" style="display:grid;gap:14px"></div><div id="impG"></div></div>
+  <div class="nf"><button type="button" id="impC">Close</button><button type="button" class="pri" id="impOk" disabled>Save updates</button></div>
 </div></div>
 <div id="wiz" role="dialog" aria-modal="true" aria-labelledby="wizT">
   <div class="wbox">
@@ -1160,7 +1199,8 @@ const readyCash=()=>{let c=0;for(const[,h]of H)if(clsOf(h)==='Cash')c+=n(h.curre
 const pastSnaps=()=>SNAPS.filter(p=>p.date<today()).sort((a,b)=>a.date<b.date?1:-1);
 let attAll=false,chPick='',wfK=1;
 function attention(){
-  const L=[],{r,per}=safety(),nm=id=>(H.get(id)||{}).name||'Untitled',add=(t,d,go,b)=>L.push({t,d,go,b});
+  const L=[],{r,per}=safety(),nm=id=>(H.get(id)||{}).name||'Untitled',add=(t,d,go,b,to)=>L.push({t,d,go,b,to});
+  for(const q of dues().filter(q=>daysTo(q.d)<=30&&daysTo(q.d)>=-60).slice(0,3)){const k=daysTo(q.d);add((q.n||q.h)+(k<0?' has matured':k===0?' matures today':' matures in '+k+(k===1?' day':' days')),cr(q.a)+(k<0?'. Update it once you’ve moved or renewed it.':'. Decide what to do before it renews.'),'home','View','dueCard')}
   const ov=[...per].filter(([,q])=>q.over>0).map(([id])=>nm(id));
   if(r.over>0)add(cr(r.over)+' is above deposit insurance',ov.join(', ')+'. Cover is counted up to ₹5 lakh per bank.','invest','Review');
   const mo=n(S.exp)?readyCash()/n(S.exp):99;
@@ -1173,6 +1213,8 @@ function attention(){
   for(const[,h]of [...H].filter(([,h])=>n(h.invested)>=10000&&n(h.current)<n(h.invested)*.9).sort((a,b)=>(a[1].current-a[1].invested)-(b[1].current-b[1].invested)))add((h.name||'Untitled')+' is down '+((1-n(h.current)/n(h.invested))*100).toFixed(1)+'%',inr(n(h.invested)-n(h.current))+' below what you put in.','holdings','View');
   const od=visible().filter(([,h])=>h.category==='Other'||mixed(h));
   if(od.length)add(od.length+(od.length===1?' holding needs':' holdings need')+' a clearer category',od.map(([,h])=>h.name).join(', ')+'.','holdings','Fix');
+  const dn=visible().filter(([,h])=>isDep(h)&&n(h.current)>0&&!h.end&&!(h.mat||[]).length).length;if(dn)add(dn+(dn===1?' FD or bond has':' FDs and bonds have')+' no maturity date','Add dates so money doesn’t sit idle or renew by surprise.','home','Add','dueCard');
+  const nn=visible().filter(([,h])=>n(h.current)>0&&!(h.nom||'').trim()).length;if(nn)add(nn+(nn===1?' holding has':' holdings have')+' no nominee noted','Your family file helps others find your money.','holdings','Fill in','fam');
   const o=lifeOpen();if(o)add(o+(o===1?' life question is':' life questions are')+' unanswered','Your FIRE date gets more accurate when you answer.','plan','Answer');
   return L;
 }
@@ -1186,7 +1228,7 @@ function renderOverview(){
   const c=readyCash();$('kCash').textContent=cr(c);$('kCashS').textContent=n(S.exp)?(c/n(S.exp)).toFixed(1)+' months of spending':'';
   /* attention */
   const A=attention();$('attN').textContent=A.length?A.length+(A.length===1?' item':' items'):'';
-  $('att').innerHTML=A.length?(attAll?A:A.slice(0,3)).map(q=>`<div class="ai"><div><b>${esc(q.t)}</b><span>${esc(q.d)}</span></div><button type="button" data-go="${q.go}">${q.b}</button></div>`).join(''):'<p class="note">Nothing needs you right now.</p>';
+  $('att').innerHTML=A.length?(attAll?A:A.slice(0,3)).map(q=>`<div class="ai"><div><b>${esc(q.t)}</b><span>${esc(q.d)}</span></div><button type="button" data-go="${q.go}"${q.to?` data-to="${q.to}"`:''}>${q.b}</button></div>`).join(''):'<p class="note">Nothing needs you right now.</p>';
   $('attMore').hidden=A.length<=3;$('attMore').textContent=attAll?'Show fewer':'Show '+(A.length-3)+' more';
   /* what changed */
   const sel=$('chSel');sel.hidden=!ps.length;
@@ -1198,7 +1240,7 @@ function renderOverview(){
     const Q=[['Then',0,b0,'--mute',cr(b0),'Your net worth on '+fmtDate(b.date)+'.'],['New money',Math.min(b0,b0+nw),Math.abs(nw),'--gold',sg(nw),all>0&&nw>0&&re>=0?Math.round(nw/all*100)+'% of the rise is money you added. Interest you reinvested may count here.':'Money you added, less money you took out.'],['Returns',Math.min(b0+nw,t.cur),Math.abs(re),re<0?'--down':'--up',sg(re),'Growth or loss on your holdings since then.'],['Now',0,t.cur,'--blue',cr(t.cur),'Your net worth today.']];
     $('chg').innerHTML=`<div class="chT ${all>=0?'up':'down'}">${esc(sg(all))}</div><div class="wf">${Q.map((q,k)=>`<button type="button" data-w="${k}" aria-pressed="${wfK===k}"><span class="h"><i style="bottom:${q[1]/top*100}%;height:${q[2]/top*100}%;background:var(${q[3]})"></i></span><b>${esc(q[4])}</b>${q[0]}</button>`).join('')}</div><p class="say2" aria-live="polite">${esc(Q[wfK][5])}</p>`;
   }
-  renderGains();renderPath();renderReview();
+  renderGains();renderPath();renderReview();renderDue();renderFam();
   /* goals */
   const{yr}=simulate(corpus()),G=[...MSD.values()].filter(m=>m.kind==='goal'||m.kind==='wealth').map(m=>{
     if(m.kind==='goal'){const g=goalCalc(m);return{y:n(m.year),n:m.name,p:g.p,s:g.sip===0?'Fully funded':g.months<1?'Due this year':'Needs '+inr(g.sip)+' a month',a:cr(n(m.amount))+' today'}}
@@ -1211,9 +1253,285 @@ $('eye').addEventListener('click',()=>{HIDE=!HIDE;try{localStorage.setItem('wl_h
 $('attMore').addEventListener('click',()=>{attAll=!attAll;renderOverview()});
 $('chg').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;wfK=+b.dataset.w;renderOverview();$('chg').querySelector(`[data-w="${wfK}"]`).focus({preventScroll:true})});
 $('chSel').addEventListener('change',e=>{chPick=e.target.value;renderOverview()});
-document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;show(b.dataset.go);try{history.replaceState(null,'','#'+b.dataset.go)}catch(_){}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;show(b.dataset.go);try{history.replaceState(null,'','#'+b.dataset.go)}catch(_){}if(b.dataset.to)requestAnimationFrame(()=>$(b.dataset.to).scrollIntoView({block:'start'}))});
 /* One record a month, saved the first time the app opens that month. */
 let snapsReady=false,autoSnapDone=false;
+/* ---------- maturities: h.mat is a list of {d,a,n}; h.end comes from an FD's automatic value ---------- */
+let dueM='';
+const isDep=h=>['Fixed deposits','Bonds'].includes(clsOf(h));
+function dues(){const L=[];for(const[id,h]of H){(h.mat||[]).forEach((m,i)=>{if(m&&m.d)L.push({id,i,d:m.d,a:n(m.a),n:m.n||'',h:h.name||'Untitled'})});
+  if(h.end&&h.category==='Fixed Deposit'){const y=h.start?(new Date(h.end)-new Date(h.start))/31557600000:0;L.push({id,i:-1,d:h.end,a:n(h.rate)>0&&y>0?Math.round(n(h.invested)*Math.pow(1+n(h.rate)/400,4*y)):n(h.current),n:'',h:h.name||'Untitled'})}}
+  return L.sort((a,b)=>a.d<b.d?-1:1)}
+const daysTo=d=>-ageDays(d);
+function calUrl(q){const a=q.d.replace(/-/g,''),[y,m,d]=q.d.split('-').map(Number),e=new Date(y,m-1,d+1),b=e.getFullYear()+String(e.getMonth()+1).padStart(2,'0')+String(e.getDate()).padStart(2,'0');return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('Investment matures: '+q.h)+'&dates='+a+'/'+b}
+function renderDue(){
+  const D=dues(),t=new Date(),ms=Array.from({length:12},(_,i)=>{const d=new Date(t.getFullYear(),t.getMonth()+i,1);return{k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:d.toLocaleDateString('en-IN',{month:'narrow'}),f:d.toLocaleDateString('en-IN',{month:'long',year:'numeric'}),a:0}});
+  D.forEach(q=>{const m=ms.find(m=>q.d.startsWith(m.k));if(m)m.a+=q.a});const mx=Math.max(1,...ms.map(m=>m.a)),yr=ms.reduce((a,m)=>a+m.a,0);
+  if(dueM&&!ms.some(m=>m.k===dueM&&m.a))dueM='';
+  const sel=$('dueH');if(sel!==document.activeElement){const v=sel.value;sel.innerHTML=[...H].filter(([,h])=>isDep(h)).map(([id,h])=>`<option value="${esc(id)}">${esc(h.name||'Untitled')}</option>`).join('');if(v&&H.has(v))sel.value=v}
+  const list=dueM?D.filter(q=>q.d.startsWith(dueM)):D.slice(0,6);
+  $('due').innerHTML=!D.length?'<p class="note">Add when each FD or bond matures. You’ll see what’s due each month, and get a nudge on this page 30 days before.</p>':
+   `<p class="say2" style="min-height:0"><b>${yr?esc(cr(yr))+' comes due in the next 12 months.':'Nothing comes due in the next 12 months.'}</b></p><div class="dm">${ms.map(m=>`<button type="button" data-k="${m.k}" aria-pressed="${dueM===m.k}" aria-label="${m.f}, ${esc(cr(m.a))}"${m.a?'':' disabled'}><span class="h"><i style="height:${m.a?Math.max(4,m.a/mx*100):0}%"></i></span>${m.l}</button>`).join('')}</div>`+
+   list.map(q=>{const k=daysTo(q.d);return `<div class="dr"><div><b>${esc(q.n||q.h)}</b><span class="${k<0?'down':''}">${esc(fmtDate(q.d))}, ${k<0?-k+(k===-1?' day ago':' days ago'):k===0?'today':'in '+(k<60?k+(k===1?' day':' days'):Math.round(k/30.44)+' months')}${q.n?' · '+esc(q.h):''}</span></div><div class="n"><b class="num">${esc(cr(q.a))}</b>${k>=0?`<a href="${esc(calUrl(q))}" target="_blank" rel="noopener">Remind me</a>`:''}</div>${q.i>=0?`<button type="button" data-rm="${esc(q.id)}|${q.i}" aria-label="Remove this date">✕</button>`:'<span></span>'}</div>`}).join('')+(!dueM&&D.length>6?`<p class="note">${D.length-6} more after these.</p>`:'');
+}
+$('dueAdd').addEventListener('click',()=>{const f=$('dueF');f.hidden=!f.hidden;$('dueAdd').setAttribute('aria-expanded',!f.hidden);if(!f.hidden)$('dueH').focus()});
+$('dueF').addEventListener('submit',e=>{e.preventDefault();const id=$('dueH').value,h=H.get(id);if(!h||readOnly)return;const mat=[...(h.mat||[]),{d:$('dueD').value,a:n($('dueA').value),n:$('dueN').value.trim()}];H.set(id,{...h,mat});save(id,{mat});$('dueD').value=$('dueA').value=$('dueN').value='';renderOverview()});
+$('due').addEventListener('click',e=>{const m=e.target.closest('[data-k]');if(m){dueM=dueM===m.dataset.k?'':m.dataset.k;renderDue();return}
+  const b=e.target.closest('[data-rm]');if(!b||readOnly)return;if(!b.dataset.arm){b.dataset.arm=1;b.textContent='Sure?';setTimeout(()=>{if(b.isConnected){delete b.dataset.arm;b.textContent='✕'}},3000);return}
+  const[id,i]=b.dataset.rm.split('|'),h=H.get(id),mat=(h.mat||[]).filter((_,k)=>k!==+i);H.set(id,{...h,mat});save(id,{mat});renderOverview()});
+/* ---------- family file ---------- */
+let FAM={};
+function renderFam(){
+  const L=visible().filter(([,h])=>n(h.current)>0),ok=L.filter(([,h])=>(h.nom||'').trim()).length;
+  $('famP').innerHTML=L.length?`<div><b>${ok} of ${L.length} holdings have a nominee noted</b></div><div class="bar"><i style="width:${ok/L.length*100}%"></i></div>`:'';
+  for(const k of['contact','docs','note'])if($('fm_'+k)!==document.activeElement)$('fm_'+k).value=FAM[k]||'';
+  const box=$('famR');if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const op=new Set([...box.querySelectorAll('details[open]')].map(d=>d.dataset.id));
+  box.innerHTML=L.map(([id,h])=>`<details class="fr" data-id="${esc(id)}"${op.has(id)?' open':''}><summary><span>${esc(h.name||'Untitled')}</span><span>${h.nom?esc(h.nom):'Add nominee'}</span></summary><div class="fmG"><label><span>Nominee</span><input type="text" data-n="nom" maxlength="80" value="${esc(h.nom||'')}"></label><label><span>App, bank or branch</span><input type="text" data-n="where" maxlength="120" value="${esc(h.where||'')}"></label></div></details>`).join('');
+}
+$('famR').addEventListener('change',e=>{const k=e.target.dataset.n,d=e.target.closest('details');if(!k||readOnly)return;const id=d.dataset.id,v=e.target.value.trim();H.set(id,{...H.get(id),[k]:v});save(id,{[k]:v});if(k==='nom')d.querySelector('summary span:last-child').textContent=v||'Add nominee';renderOverview()});
+for(const k of['contact','docs','note'])$('fm_'+k).addEventListener('change',e=>{if(readOnly||!db)return;FAM={...FAM,[k]:e.target.value.trim()};status('Saving…');db.doc('settings/family').set(FAM).then(()=>status('All changes saved')).catch(onWriteErr)});
+$('famC').addEventListener('click',()=>{const L=['FAMILY FILE, '+fmtDate(today()),'','Call first: '+(FAM.contact||'not filled'),'Papers: '+(FAM.docs||'not filled'),'Notes: '+(FAM.note||'none'),''];
+  for(const[,h]of visible())if(n(h.current)>0)L.push((h.name||'Untitled')+' ('+clsOf(h)+')','  About '+cr(n(h.current))+' on '+fmtDate(h.asOf),'  Nominee: '+(h.nom||'not filled'),'  Held at: '+(h.where||'not filled'),...(h.mat||[]).map(m=>'  Matures '+fmtDate(m.d)+', '+cr(n(m.a))+(m.n?', '+m.n:'')),'');
+  const t=$('famT'),b=$('famC');t.value=L.join('\n');t.style.display='block';Promise.resolve().then(()=>navigator.clipboard.writeText(t.value)).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy family file',2000)},()=>{t.select();b.textContent='Select and copy below'})});
+/* ---------- screenshot import: words with positions in, figures out ---------- */
+const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+function readDate(t){let m=t.match(/(\d{1,2})(?:st|nd|rd|th)?[\s\-\/.,']+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*[\s\-\/.,']+(\d{4}|\d{2})\b/i),d,mo,y;
+  if(m)[d,mo,y]=[+m[1],MON[m[2].toLowerCase()],+m[3]];else if(m=t.match(/(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})/i))[d,mo,y]=[+m[2],MON[m[1].toLowerCase()],+m[3]];
+  else if(m=t.match(/\b(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4}|\d{2})\b/))[d,mo,y]=[+m[1],+m[2],+m[3]];else return '';
+  if(y<100)y+=2000;return d>0&&d<32&&mo>0&&mo<13&&y>1999&&y<2100?y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0'):''}
+/* Figures that can't be Indian grouping, such as 215,45,102, are refused rather than guessed. */
+function readMoney(t){
+  t=t.replace(/,\/(\d\d)(?=,)/g,',$1').replace(/,\/(\d)(?=,)/g,',7$1').replace(/,\/(?=\d\d(?![\d,]))/g,',7').replace(/(\d[,.])\s+(?=\d)/g,'$1').replace(/(\d)\s+(?=[,.]\d)/g,'$1');if(/[x*•]\s*\d{2,}/i.test(t))return null; // XX4417 is an account, not money
+  const m=t.match(/(\d[\d,.]*\d|\d)\s*(crores?|cr|lakhs?|lacs?|l|k)?\b\.?/i);if(!m||/%/.test(t.slice(m.index,m.index+m[0].length+2))||/^[,.\/|]\S/.test(t.slice(m.index+m[0].length)))return null;
+  const cur=/₹|rs\.?|inr/i.test(t.slice(0,m.index)),u=(m[2]||'').toLowerCase();let q=m[1],dec='';const f=q.match(/[.](\d{1,2})$/);if(f){dec=f[1];q=q.slice(0,f.index)}
+  const g=q.split(/[,.]/);if(g.length>1){if(g[g.length-1].length!==3)return null;if(g[0].length>2||g.slice(1,-1).some(q=>q.length!==2))return null}
+  if(g.length<2&&!cur&&!u&&g[0].length<4)return null;if(g.length<2&&!u&&!cur&&/^(19|20)\d\d$/.test(g[0]))return null;if(g.length<2&&g[0].length>9)return null;
+  const v=Number(g.join('')+(dec?'.'+dec:''))*(u[0]==='c'?1e7:u[0]==='l'?1e5:u==='k'?1e3:1);return v>=(u?1:100)&&v<1e11?{v:Math.round(v),x:v,signed:/[+\-−–(]\s*\D{0,2}$/.test(t.slice(0,m.index)),neg:/[\-−–]\s*\D{0,2}$/.test(t.slice(0,m.index))}:null}
+function kindOf(t){t=t.toLowerCase();if(/matur\w*\s*(amount|value|proceed)/.test(t))return'mamt';if(/matur/.test(t))return'mdate';if(/current|market value|present value/.test(t))return'cur';
+  if(/return|gain|profit|loss|p&l|interest|earn|xirr|1d|today/.test(t))return'gain';if(/invest|principal|deposit(ed)?\s*(amount|value)|amount deposited|deposited|contribut|cost|bought/.test(t))return'inv';
+  if(/(total|portfolio|net|latest|account|available|closing|holding)\s*(value|balance|amount|worth)|balance|^value$/.test(t))return'cur';return''}
+function parseShot(words){
+  const W=words.filter(w=>w.t.trim()).map(w=>({...w,h:w.y1-w.y0,c:(w.y0+w.y1)/2})).sort((a,b)=>a.c-b.c),L=[];
+  for(const w of W){const l=L.find(l=>Math.abs(l.c-w.c)<Math.max(l.h,w.h)*.5);if(l){l.w.push(w);l.c=(l.c*(l.w.length-1)+w.c)/l.w.length;l.h=Math.max(l.h,w.h)}else L.push({c:w.c,h:w.h,w:[w]})}
+  const seg=[];for(const l of L){l.w.sort((a,b)=>a.x0-b.x0);let s=null;for(const w of l.w){const nm=/\d/.test(w.t),unit=/^(cr|crores?|l|lakhs?|lacs?|k)\.?$/i.test(w.t);
+      if(s&&w.x0-s.x1<l.h*1.5&&!(s.num&&!nm&&!unit&&/[a-z]{3}/i.test(w.t)&&/,\d|₹/.test(s.t))){s.t+=' '+w.t;s.x1=w.x1;s.y0=Math.min(s.y0,w.y0);s.y1=Math.max(s.y1,w.y1);s.num=s.num||nm}else seg.push(s={t:w.t,x0:w.x0,x1:w.x1,y0:w.y0,y1:w.y1,num:nm,l})}}
+  const H0=W.length?W.map(w=>w.h).sort((a,b)=>a-b)[W.length>>1]:20,lab=[],mon=[],out={cur:0,inv:0,mamt:0,end:'',rate:0};
+  for(const s of seg){const k=kindOf(s.t),dt=readDate(s.t),m=dt?null:readMoney(s.t);if(k)lab.push({k,s});if(m)mon.push({...m,s});s.dt=dt;const r=s.t.match(/(\d{1,2}(?:\.\d{1,2})?)\s*%/);if(r&&/p\.?\s?a|annum|rate|coupon|interest/i.test(s.l.w.map(w=>w.t).join(' '))&&+r[1]>2&&+r[1]<20)out.rate=out.rate||+r[1]}
+  const cost=(a,b)=>{if(a===b)return 0;const dy=(b.y0+b.y1-a.y0-a.y1)/2;if(a.l===b.l){return b.x0>=a.x1-5?(b.x0-a.x1)*.4+H0*.3:1e9}
+    const ov=Math.min(Math.abs(a.x0-b.x0),Math.abs(a.x1-b.x1),Math.abs((a.x0+a.x1-b.x0-b.x1)/2));return Math.abs(dy)>H0*6||ov>H0*7?1e9:(dy>0?dy:-dy*1.7+H0)+ov*1.3};
+  const P=[];for(const a of lab)for(const b of mon){if(a.k==='mdate')continue;if(b.signed&&a.k!=='gain')continue;const c=cost(a.s,b.s);if(c<1e9)P.push([c,a,b])}
+  P.sort((x,y)=>x[0]-y[0]);const ua=new Set(),ub=new Set();for(const[,a,b]of P){if(ua.has(a)||ub.has(b))continue;ua.add(a);ub.add(b);if(a.k!=='gain'&&!out[a.k])out[a.k]=b.v}
+  for(const a of lab.filter(a=>a.k==='mdate'||a.k==='mamt')){const b=seg.filter(s=>s.dt).map(s=>[cost(a.s,s),s]).sort((x,y)=>x[0]-y[0])[0];if(b&&b[0]<1e9&&!out.end)out.end=b[1].dt}
+  if(!out.cur&&lab.some(a=>a.k==='cur'))out.miss=true;else if(!out.cur){const b=mon.filter(m=>!ub.has(m)&&!m.signed).sort((x,y)=>(y.s.y1-y.s.y0)-(x.s.y1-x.s.y0))[0];if(b){out.cur=b.v;out.guess=true}}
+  if(out.cur&&out.inv){const G=mon.filter(m=>m.signed||lab.some(a=>a.k==='gain'&&ua.has(a)&&P.some(q=>q[1]===a&&q[2]===m&&ub.has(m)))).filter(m=>m.v!==out.cur&&m.v!==out.inv&&m.v!==out.mamt),d=out.cur-out.inv,tol=Math.max(2,out.cur*.006);if(G.length)out.sum=G.some(m=>Math.abs(Math.abs(d)-m.v)<=tol)?1:-1}
+  if(!out.inv&&lab.some(a=>a.k==='inv'))out.noInv=true;
+  const all=W.map(w=>w.t).join(' ').toLowerCase();out.words=[...new Set(all.match(/[a-z]{4,}/g)||[])];return out;
+}
+const DULL=new Set('current value invested investment amount total returns return gain interest maturity date rate with from your this that view details home portfolio balance account more today annum deposit invest holdings'.split(' '));
+function guessHolding(r){let best='',bs=0;const ws=new Set(r.words);for(const[id,h]of H){let q=0;const v=n(h.current),i=n(h.invested);
+    if(r.inv&&i&&Math.abs(r.inv-i)/i<.002)q+=6;if(r.cur&&v){const d=Math.abs(r.cur-v)/v;q+=d<.02?4:d<.08?2:d<.2?.5:0}
+    for(const w of new Set((h.name||'').toLowerCase().match(/[a-z]{3,}/g)||[]))if(ws.has(w)||r.words.some(x=>x.startsWith(w)&&w.length>4))q+=1.5;
+    if((h.ocr||[]).length)q+=5*h.ocr.filter(w=>ws.has(w)).length/h.ocr.length;if(q>bs){bs=q;best=id}}return bs>=2?best:''}
+let IMP=[],impSaw=[],impN=0,ocrW=null,impBusy=false,impMsg='';
+const addJs=u=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=u;e.onload=ok;e.onerror=()=>no(new Error('load'));document.head.appendChild(e)});
+async function reader(){if(ocrW)return ocrW;const B='https://cdn.jsdelivr.net/npm/';if(!window.Tesseract)await addJs(B+'tesseract.js@5.1.1/dist/tesseract.min.js');
+  const w=await Tesseract.createWorker('eng',1,{workerPath:B+'tesseract.js@5.1.1/dist/worker.min.js',corePath:B+'tesseract.js-core@5.1.1',langPath:new URL('.',location.href).href.replace(/\/$/,''),gzip:true,errorHandler:e=>console.warn('reader',e)});await w.setParameters({tessedit_pageseg_mode:'3'});return ocrW=w}
+/* Screens are small and often dark: enlarge, go grey, and flip dark themes to black on white. */
+async function prep(f){const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();const k=Math.min(3,Math.max(.5,1500/im.naturalWidth)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.min(6000,Math.round(im.naturalHeight*k));const x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(im,0,0,c.width,Math.round(im.naturalHeight*k));
+  const d=x.getImageData(0,0,c.width,c.height),p=d.data,hs=new Uint32Array(256);for(let i=0;i<p.length;i+=4){const g=(p[i]*.3+p[i+1]*.59+p[i+2]*.11)|0;hs[g]++}let a=0,m=0;for(;m<256&&a<p.length/8;m++)a+=hs[m];const inv=m<115;for(let i=0;i<p.length;i+=4){const l=p[i]*.3+p[i+1]*.59+p[i+2]*.11,g=inv?255-l:l;p[i]=p[i+1]=p[i+2]=g}x.putImageData(d,0,0);return{u,c}}
+/* The reader has no rupee sign in its alphabet and turns it into 2, 7 or %. So find each one by shape, wipe it, then read again. */
+let GL=null;
+function glyphBox(p,W,x0,x1,y0,y1,th){let a=1e9,b=-1,l=1e9,r=-1;for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++)if(p[(y*W+x)*4]<th){if(y<a)a=y;if(y>b)b=y;if(x<l)l=x;if(x>r)r=x}return b<0?null:{x0:l,x1:r+1,y0:a,y1:b+1}}
+function gridOf(p,W,g,th){const o=new Float32Array(16*22),w=g.x1-g.x0,h=g.y1-g.y0;for(let j=0;j<22;j++)for(let i=0;i<16;i++){let s=0;for(let v=0;v<3;v++)for(let u=0;u<3;u++){const x=g.x0+Math.min(w-1,((i+(u+.5)/3)/16*w)|0),y=g.y0+Math.min(h-1,((j+(v+.5)/3)/22*h)|0);if(p[(y*W+x)*4]<th)s++}o[j*16+i]=s/9}return o}
+function glyphs(){if(GL)return GL;GL=[];const c=document.createElement('canvas');c.width=90;c.height=100;const x=c.getContext('2d',{willReadFrequently:true});
+  for(const f of['sans-serif','system-ui','Roboto','Arial','Inter','Noto Sans','IBM Plex Sans','serif','monospace'])for(const w of[400,700])for(const t of'₹0123456789'){x.fillStyle='#fff';x.fillRect(0,0,90,100);x.fillStyle='#000';x.font=w+' 64px "'+f+'",sans-serif';if(['sans-serif','system-ui','serif','monospace'].includes(f))x.font=w+' 64px '+f;x.fillText(t,14,72);const p=x.getImageData(0,0,90,100).data,g=glyphBox(p,90,0,90,0,100,140);if(g)GL.push({t,g:gridOf(p,90,g,140),r:(g.x1-g.x0)/(g.y1-g.y0)})}return GL}
+function wipeRupees(c,words){
+  const x=c.getContext('2d'),W=c.width,HH=c.height,p=x.getImageData(0,0,W,HH).data,out=[],T=glyphs();
+  for(const w of words){if(!/\d/.test(w.t))continue;const h=w.y1-w.y0;if(h<10)continue;const X0=Math.max(0,Math.round(w.x0-h*1.7)),X1=Math.min(W,Math.round(w.x1)),Y0=Math.max(0,Math.round(w.y0-h*.12)),Y1=Math.min(HH,Math.round(w.y1+h*.12));
+    let lo=255,hi=0;for(let y=Y0;y<Y1;y+=2)for(let q=X0;q<X1;q+=2){const v=p[(y*W+q)*4];if(v<lo)lo=v;if(v>hi)hi=v}if(hi-lo<50)continue;const th=(lo+hi)/2,G=[];let st=-1;
+    for(let q=X0;q<=X1;q++){let ink=false;if(q<X1)for(let y=Y0;y<Y1;y++)if(p[(y*W+q)*4]<th){ink=true;break}if(ink&&st<0)st=q;if(!ink&&st>=0){const g=glyphBox(p,W,st,q,Y0,Y1,th);if(g)G.push(g);st=-1}}
+    const full=Math.max(...G.map(g=>g.y1-g.y0));let prev=-1e9;
+    for(let i=0;i<G.length-1;i++){const g=G[i],gh=g.y1-g.y0;if(gh<full*.72)continue;if((g.x1-g.x0)/gh<.45&&gh>(G[i+1].y1-G[i+1].y0)*1.1)continue;const first=g.x0-prev>h*.55;prev=g.x1;if(!first||G[i+1].x0-g.x1>h*.8)continue;
+      const q=gridOf(p,W,g,th),r=(g.x1-g.x0)/gh;let a=1e9,b=1e9;for(const t of T){let d=0;for(let k=0;k<q.length;k++){const e=q[k]-t.g[k];d+=e*e}d+=60*(r-t.r)**2;if(t.t==='₹')a=Math.min(a,d);else b=Math.min(b,d)}
+      if(a<b*.95){out.push(g);break}}}
+  const seen=[];for(const g of out)if(!seen.some(k=>Math.abs(k.x0-g.x0)<4&&Math.abs(k.y0-g.y0)<4))seen.push(g);
+  x.fillStyle='#fff';for(const g of seen){const v=p[(Math.max(0,g.y0-3)*W+g.x0)*4];x.fillStyle=`rgb(${v},${v},${v})`;x.fillRect(g.x0-1,g.y0-1,g.x1-g.x0+2,g.y1-g.y0+2)}return seen;
+}
+async function readShot(w,c,mode='3'){await w.setParameters({tessedit_pageseg_mode:mode});const get=async()=>((await w.recognize(c)).data.words||[]).map(q=>({t:q.text,x0:q.bbox.x0,y0:q.bbox.y0,x1:q.bbox.x1,y1:q.bbox.y1}));
+  let L=await get();const N=wipeRupees(c,L),G=c.rs=[...(c.rs||[]),...N];if(N.length)L=await get();
+  for(const g of G){const cy=(g.y0+g.y1)/2,hh=g.y1-g.y0;const n1=L.filter(q=>/\d/.test(q.t)&&q.y0<cy&&q.y1>cy&&q.x1>g.x1&&q.x0<g.x1+hh).sort((a,b)=>a.x0-b.x0)[0];if(n1&&!n1.r){const k=n1.t.search(/\d/);n1.t=n1.t.slice(0,k)+'₹'+n1.t.slice(k);n1.r=true;n1.x0=Math.min(n1.x0,g.x0)}}
+  const odd=L.filter(q=>(q.t.match(/\d/g)||[]).length>3&&/[,₹]/.test(q.t)&&!/%/.test(q.t.slice(2))&&!readMoney(q.t)).slice(0,10);
+  if(odd.length){await w.setParameters({tessedit_pageseg_mode:'7'});for(const q of odd){const h=q.y1-q.y0,k=1.6,m=Math.round(h*.35),X=Math.max(0,q.x0-m),Y=Math.max(0,q.y0-m),W=Math.min(c.width-X,q.x1-q.x0+2*m),V=Math.min(c.height-Y,h+2*m),d=document.createElement('canvas');d.width=Math.round(W*k)+40;d.height=Math.round(V*k)+40;const x=d.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,d.width,d.height);x.drawImage(c,X,Y,W,V,20,20,Math.round(W*k),Math.round(V*k));
+      const t=((await w.recognize(d)).data.words||[]).map(z=>z.text).join(' '),v=readMoney('₹'+t.replace(/^[^\d]*/,''));if(v)q.t=(/^\W*\(/.test(q.t)?'(':'')+'₹'+t.replace(/^[^\d]*/,'')}
+    await w.setParameters({tessedit_pageseg_mode:'3'})}
+  return L}
+/* Screens that list many holdings, with the current value and the invested amount in brackets under it. */
+function parseList(words){
+  const W=words.filter(w=>w.t.trim()),xm=Math.max(...W.map(w=>w.x1)),num=w=>/\d/.test(w.t),R=[];
+  for(const b of W.filter(w=>num(w)&&/[()]/.test(w.t)&&!/%\)?$/.test(w.t)&&w.x1>xm*.6&&(w.t.match(/\d/g)||[]).length>2)){const h=b.y1-b.y0,a=W.filter(w=>w!==b&&num(w)&&!/[()%]/.test(w.t)&&w.y1<b.y0+h*.6&&b.y0-w.y1<h*2&&Math.abs(w.x1-b.x1)<h*2.5).sort((p,q)=>q.y1-p.y1)[0];if(!a)continue;
+    const near=W.filter(w=>w.x1<Math.min(a.x0,b.x0)-h*.5&&(w.y0+w.y1)/2>a.y0-h*1.1&&(w.y0+w.y1)/2<b.y1+h*.3),ln=[];for(const w of near.sort((p,q)=>p.y0-q.y0)){const c=(w.y0+w.y1)/2,l=ln.find(l=>Math.abs(l.c-c)<h*.45);l?l.w.push(w):ln.push({c,w:[w]})}
+    const nm=ln.map(l=>l.w.sort((p,q)=>p.x0-q.x0).filter((w,i,L)=>i===0||w.x0-L[i-1].x1<h*1.5).map(w=>w.t).join(' ').trim()).filter(t=>/[a-z]{3}/i.test(t)&&!/^[\d.,]+\s*(shares?|units?|qty|gm|grams?)/i.test(t)&&!/^(external|regular|direct|sort)\b/i.test(t)).sort((p,q)=>q.length-p.length)[0];if(!nm)continue;
+    const c=readMoney(a.t),i=readMoney(b.t);R.push({n:nm.replace(/[\[\]|{}"“”]/g,'').replace(/[^\w).]+$/,''),c:c?c.x:0,i:i?i.x:0,y:a.y0,on:true})}
+  if(R.length<2){const M=W.filter(w=>num(w)&&w.x1>xm*.6&&!/%/.test(w.t)&&readMoney(w.t.replace(/[()]/g,''))).sort((p,q)=>p.y0-q.y0),S=[];for(let k=0;k<M.length-1;k++){const a=M[k],b=M[k+1],h=b.y1-b.y0;if(b.y0-a.y1<h*1.6&&b.y0>a.y0+h*.5&&Math.abs(a.x1-b.x1)<h*2.5){S.push([a,b]);k++}}
+    if(S.length>2){R.length=0;for(const[a,b]of S){const h=b.y1-b.y0,t=W.filter(w=>w.x1<Math.min(a.x0,b.x0)-h*.5&&(w.y0+w.y1)/2>a.y0-h&&(w.y0+w.y1)/2<b.y1+h*.3&&/[a-z&]/i.test(w.t)&&!/^(external|regular|shares?|units?)$/i.test(w.t)),y=t.length?t[0].y0:0,nm=t.filter(w=>Math.abs(w.y0-y)<h).sort((p,q)=>p.x0-q.x0).map(w=>w.t).join(' ');if(/[a-z]{3}/i.test(nm))R.push({n:nm.replace(/[\[\]|{}"“”]/g,''),c:readMoney(a.t).x,i:readMoney(b.t.replace(/[()]/g,'')).x,y:a.y0,on:true})}}}
+  if(R.length<2)return null;R.sort((p,q)=>p.y-q.y);const T=W.map(w=>w.t).join(' ');if(/invested\s*\(\s*current/i.test(T))R.forEach(r=>[r.c,r.i]=[r.i,r.c]);
+  const hx=W.filter(w=>/\((invested|current)/i.test(w.t)),hd=parseShot(W.filter(w=>w.y1<R[0].y-2&&!hx.some(q=>Math.abs((q.y0+q.y1-w.y0-w.y1)/2)<(q.y1-q.y0)))),ti=/mutual\s*funds?/i.test(W.filter(w=>w.y0<R[0].y*.45).map(w=>w.t).join(' '))?'Mutual Fund':/stocks/i.test(W.filter(w=>w.y0<R[0].y*.45).map(w=>w.t).join(' '))?'Stocks':'Holdings';
+  return{rows:R,hc:hd.inv?hd.cur:0,hi:hd.inv,ti};
+}
+const metalR=r=>/\b(gold|silver)\b/i.test(r.n),sumR=(L,k)=>Math.round(L.reduce((a,r)=>a+n(r[k]),0)),keyR=t=>t.toLowerCase().replace(/[^a-z0-9]/g,'');
+function groupsR(q){const on=q.rows.filter(r=>r.on),m=q.split?on.filter(metalR):[];return[['main',on.filter(r=>!m.includes(r))],['metal',m]].filter(g=>g[1].length)}
+function homeFor(q,g,L){const c=sumR(L,'c'),i=sumR(L,'i'),nw=new Set(L.map(r=>keyR(r.n)));let best='',bs=0;for(const[id,h]of H){const k=clsOf(h);let s=0;
+    if(g==='metal'?k==='Gold and silver':q.ti==='Mutual Fund'?h.category==='Mutual Funds':q.ti==='Stocks'?h.category==='Equity / Stocks':false)s+=4;
+    if(n(h.invested)){const d=Math.abs(i-n(h.invested))/n(h.invested);s+=d<.002?6:d<.06?2:0}if(n(h.current)&&Math.abs(c-n(h.current))/n(h.current)<.06)s+=2;
+    s+=6*(h.parts||[]).filter(p=>nw.has(keyR(p.n))).length/Math.max(1,(h.parts||[]).length);if(s>bs){bs=s;best=id}}return bs>=4?best:''}
+const readyR=(q,g,L)=>q.tg[g]&&L.every(r=>n(r.c)>0&&n(r.i)>0);
+function listCard(q){
+  const G=groupsR(q),bad=q.rows.filter(r=>r.on&&!(n(r.c)>0&&n(r.i)>0)).length,all=q.rows.filter(r=>r.on),same=q.xls&&q.hi?Math.abs(sumR(q.rows,'inv')-q.hi)<=2:q.hc&&Math.abs(sumR(all,q.pdf?'full':'c')-q.hc)<=2&&Math.abs(sumR(all,q.pdf?'inv':'i')-q.hi)<=2,paid=q.pdf?sumR(all,'pr')+sumR(all,'ip'):0,hasM=q.rows.some(metalR)&&q.rows.some(r=>!metalR(r));
+  return `<div class="ic xl" data-k="${q.k}"><div class="fs"><p class="df"><b>${esc(q.ti)}: ${q.rows.filter(r=>!r.old).length} holdings found</b>${q.us.length>1?' in '+q.us.length+' pictures':''}</p>
+   ${bad?`<p class="wn">${bad} ${bad===1?'row has a figure':'rows have figures'} I couldn’t read. Type ${bad===1?'it':'them'} below.</p>`:same?'<p class="df up">Checked: the rows add up to the totals '+(q.pdf?'in the report':'on screen')+'.</p>':q.hc?`<p class="wn">Rows add up to ${esc(inr(sumR(all,q.pdf?'full':'c')))}, but the ${q.pdf?'report':'screen'} says ${esc(inr(q.hc))}. A row may be missing.</p>`:q.pdf?'<p class="df">I couldn’t confirm these against a total in the report. Check the rows.</p>':'<p class="df">I couldn’t confirm these against a total on screen. Check the rows, and if the list goes on, add the next picture too.</p>'}
+   ${!same&&all.some(r=>r.q)?`<p class="wn">Not sure about: ${esc(all.filter(r=>r.q).map(r=>r.n).join(', '))}. Compare with the picture.</p>`:''}
+   ${q.rows.some(r=>r.old)?`<p class="df">Left out because they’ve matured: ${esc(q.rows.filter(r=>r.old&&!r.on).map(r=>r.n).join(', '))||'none'}.</p>`:''}
+   ${G.map(([g,L])=>{const h=H.get(q.tg[g]),c=q.cost?costV(q,L):sumR(L,'c'),i=sumR(L,'i'),gone=h?(h.parts||[]).filter(p=>!L.some(r=>keyR(r.n)===keyR(p.n))):[];return `<div class="lgp"><label><span>${L.length} ${g==='metal'?'gold and silver':q.ti==='Bonds'?(L.length===1?'bond':'bonds'):q.ti==='Stocks'?(L.length===1?'stock':'stocks'):L.length===1?'holding':'holdings'} saved to</span><select data-g="${g}"><option value="">Choose…</option>${[...H].map(([id,x])=>`<option value="${esc(id)}"${id===q.tg[g]?' selected':''}>${esc(x.name||'Untitled')}</option>`).join('')}<option value="new"${q.tg[g]==='new'?' selected':''}>+ New holding</option></select></label>
+     <div class="bd"><span>Current value</span><b class="num">${esc(inr(c))}</b><span>Invested</span><b class="num">${esc(inr(i))}</b>${h?`<span>Saved now</span><b class="num">${esc(inr(n(h.current)))} / ${esc(inr(n(h.invested)))}</b><span>Change in value</span><b class="num ${c>=n(h.current)?'up':'down'}">${c>=n(h.current)?'+':''}${esc(inr(c-n(h.current)))}</b>`:''}</div>${q.cost?`<label style="display:block;margin-top:8px"><span>Current value (₹)</span><input type="number" step="any" inputmode="decimal" data-cv value="${Math.round(c)}"></label><p class="df" style="margin-top:6px">This file has no current values.${h?' I kept your saved gain and moved it by the change in what you invested.':' I used what you paid.'} Type the value from your app if it’s different.</p>${h&&i-n(h.invested)>100?`<p class="wn">You’ve added ${esc(inr(i-n(h.invested)))} here. If it came from a bank balance saved in this app, update that balance too.</p>`:''}`:''}${h&&twice(q,q.tg[g])?`<p class="wn">Your saved entry is ${esc(inr(n(H.get(twice(q,q.tg[g])).invested)))} bigger than this report. That matches “${esc(H.get(twice(q,q.tg[g])).name)}” exactly, so that money looks counted twice. Saving this fixes it.</p>`:''}${q.pdf&&h?`<label style="display:block;margin-top:8px"><span>Save it under this name</span><input type="text" data-nm maxlength="60" value="${esc(q.nm||h.name||'')}"></label>`:''}${h&&!same&&n(h.current)&&Math.abs(c-n(h.current))/n(h.current)>.25?'<p class="wn">Big change since the last value. Check the rows below.</p>':''}${gone.length?`<p class="wn">Saved last time but not in this picture: ${esc(gone.map(p=>p.n).join(', '))}.</p>`:''}</div>`}).join('')}
+   ${paid?`<button type="button" class="sw" data-net aria-pressed="${q.net}"><i aria-hidden="true"></i><span><b>Leave out ${esc(inr(paid))} already paid to you</b><small>The report counts interest and principal that has reached your bank. Leaving it out avoids counting that cash twice.</small></span></button>`:''}
+   ${q.pdf&&q.rows.some(r=>r.mt)?`<p class="df">${q.rows.filter(r=>r.on&&r.mt).length} maturity dates will be added to Coming due.</p>`:''}
+   ${hasM&&!q.pdf?`<button type="button" class="sw" data-sp aria-pressed="${q.split}"><i aria-hidden="true"></i><span><b>Keep gold and silver separate</b><small>Avoids counting them twice if you hold them as their own entry.</small></span></button>`:''}
+   <details class="how"${q.open||bad?' open':''}><summary>Check each row</summary>${q.rows.map((r,i)=>`<div class="lr${r.on?'':' off'}"><label class="nmr"><input type="checkbox" data-r="${i}" data-f2="on"${r.on?' checked':''}><b>${esc(r.n)}</b></label>${q.cost?`<span class="df" style="align-self:end;padding-bottom:10px">${r.mt?(r.old?'Matured ':'Matures ')+esc(fmtDate(r.mt)):''}</span>`:`<label><span>Current</span><input type="number" step="any" inputmode="decimal" data-r="${i}" data-f2="c" value="${r.c||''}"></label>`}<label><span>Invested</span><input type="number" step="any" inputmode="decimal" data-r="${i}" data-f2="i" value="${r.i||''}"></label></div>`).join('')}</details>
+   ${!q.us.length?'':`<details class="how"><summary>See the ${q.us.length>1?'pictures':'picture'}</summary>${q.us.map(u=>`<img src="${u}" alt="Your screenshot" style="width:100%;height:auto;margin-bottom:8px;border-radius:8px">`).join('')}</details>`}<button type="button" class="rm">Skip this one</button></div></div>`;
+}
+/* ---------- PDF holdings reports: exact text, laid out by position ---------- */
+let pdfL=null;
+async function pdfLib(){if(pdfL)return pdfL;const B='https://cdn.jsdelivr.net/npm/pdfjs-dist@6.2.108/legacy/build/',m=await import(B+'pdf.min.mjs');m.GlobalWorkerOptions.workerSrc=B+'pdf.worker.min.mjs';return pdfL=m}
+async function readPdf(f){
+  const L=await pdfLib(),d=await L.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false}).promise,P=[];
+  for(let k=1;k<=Math.min(d.numPages,40);k++){const g=await d.getPage(k),v=g.getViewport({scale:1}),t=await g.getTextContent();P.push(t.items.filter(i=>i.str&&i.str.trim()).map(i=>{const y=v.height-i.transform[5];return{t:i.str.trim(),x0:i.transform[4],x1:i.transform[4]+i.width,y0:y-(i.height||8),y1:y}}))}
+  const text=P.map(q=>q.map(w=>w.t).join(' ')).join(' ');
+  if(text.length<40){const o=[];for(let k=1;k<=Math.min(d.numPages,5);k++){const g=await d.getPage(k),v=g.getViewport({scale:2}),c=document.createElement('canvas');c.width=v.width;c.height=v.height;await g.render({canvas:c,canvasContext:c.getContext('2d'),viewport:v}).promise;o.push(new File([await new Promise(r=>c.toBlob(r))],'page.png',{type:'image/png'}))}return{pics:o}}
+  return{P,text};
+}
+const numT=t=>/^[(₹\-−]*\d[\d,]*(\.\d+)?\)?$/.test(t.replace(/\s/g,''))?Number(t.replace(/[^\d.]/g,'')):null;
+/* Rows are found by ISIN; each figure belongs to the column heading nearest to it. */
+function parseReport({P,text}){
+  const R=[],HX=[['inv',/invested|purchase\s*(value|cost)|cost\s*value|buy\s*value/i],['pr',/principal\s*(repaid|paid)/i],['ip',/interest\s*paid|coupon\s*(paid|received)/i],['ac',/accrued/i],['g',/gain|p&l|profit/i],['c',/current\s*value|market\s*value|present\s*value/i],['u',/units|quantity|qty|current\s*balance/i],['mt',/maturity|redemption\s*date/i]];let col=null;
+  for(const W of P){const ids=W.filter(w=>/^IN[A-Z0-9]{10}$/.test(w.t));if(!ids.length)continue;const top=Math.min(...ids.map(w=>w.y0)),hd=[],up=W.filter(w=>w.y1<top+2&&w.y1>top-90&&!/\d/.test(w.t)).sort((a,b)=>b.y1-a.y1),near=[];
+    // take only the heading lines that sit together just above the table, not a summary box higher up
+    for(const w of up){if(near.length&&near[near.length-1].y0-w.y1>9)break;near.push(w)}
+    for(const w of near){const m=hd.find(h=>Math.abs((h.x0+h.x1-w.x0-w.x1)/2)<Math.max(h.x1-h.x0,w.x1-w.x0)*.6&&Math.abs(h.y-w.y0)<40);if(m){m.L.push(w);m.x0=Math.min(m.x0,w.x0);m.x1=Math.max(m.x1,w.x1)}else hd.push({x0:w.x0,x1:w.x1,y:w.y0,L:[w]})}
+    const c2={};for(const h of hd){const t=h.L.sort((a,b)=>Math.abs(a.y0-b.y0)<3?a.x0-b.x0:a.y0-b.y0).map(w=>w.t).join(' '),k=HX.find(([k,r])=>r.test(t)&&!c2[k]);if(k)c2[k[0]]=h}if(c2.c||c2.inv)col=c2;if(!col)continue;
+    const cx=h=>(h.x0+h.x1)/2,nk=Object.keys(col).filter(k=>k!=='mt'),yy=ids.map(w=>(w.y0+w.y1)/2).sort((a,b)=>a-b);
+    for(const id of ids){const y=(id.y0+id.y1)/2,k=yy.indexOf(y),lo=k?(yy[k-1]+y)/2:y-20,hi=k<yy.length-1?(yy[k+1]+y)/2:y+20,B=W.filter(w=>w!==id&&(w.y0+w.y1)/2>lo&&(w.y0+w.y1)/2<hi),o={};
+      const nx=Math.min(...nk.map(q=>col[q].x0)),mx=col.mt?cx(col.mt):1e9;
+      for(const w of B.filter(w=>Math.abs((w.y0+w.y1)/2-y)<5&&w.x1>nx-15)){const v=numT(w.t);if(v===null)continue;if(col.mt&&Math.abs((w.x0+w.x1)/2-mx)<20)continue;const q=nk.map(q=>[Math.min(Math.abs(cx(col[q])-(w.x0+w.x1)/2),Math.abs(col[q].x1-w.x1)),q]).sort((a,b)=>a[0]-b[0])[0];if(o[q[1]]===undefined)o[q[1]]=v}
+      const isM=w=>col.mt&&Math.abs((w.x0+w.x1)/2-mx)<28&&/\d/.test(w.t),nm=B.filter(w=>w.x0>id.x1-2&&(w.x0+w.x1)/2<Math.min(nx,mx-20)&&!isM(w)&&/[a-z]/i.test(w.t)).sort((a,b)=>Math.abs(a.y0-b.y0)<3?a.x0-b.x0:a.y0-b.y0).map(w=>w.t).join(' ').replace(/\s+/g,' ');
+      const md=readDate(B.filter(isM).sort((a,b)=>a.y0-b.y0||a.x0-b.x0).map(w=>w.t).join(' ').replace(/,(\d)/,', $1'));
+      if(o.c||o.inv)R.push({n:nm||id.t,full:o.c||0,inv:o.inv||0,pr:o.pr||0,ip:o.ip||0,mt:md,on:true,y:R.length})}}
+  if(!R.length)return null;
+  const tot=k=>{const m=text.match(k);return m?Number(m[1].replace(/,/g,'')):0},ds=text.match(/as\s*(?:of|on)\s*:?\s*(\d{4}-\d{2}-\d{2}|\d{1,2}[\s\-\/][A-Za-z0-9]{2,9}[\s\-\/,]+\d{4})/i),d=ds?(/^\d{4}-/.test(ds[1])?ds[1]:readDate(ds[1])):'';
+  return{rows:R,ti:/bond|debenture|ncd/i.test(text)?'Bonds':'Holdings',pdf:true,hc:tot(/current\s*value\s*(?:\(inr\))?\s*₹?\s*(\d[\d,]*\.?\d*)/i),hi:tot(/total\s*invested\s*(?:\(inr\))?\s*₹?\s*(\d[\d,]*\.?\d*)/i),asOf:d&&d<=today()?d:'',words:new Set((text.toLowerCase().match(/[a-z]{4,}/g)||[])),net:R.some(r=>r.pr||r.ip)};
+}
+/* ---------- Excel and CSV reports: opened here, no outside library ---------- */
+async function unzip(buf){const v=new DataView(buf),u=new Uint8Array(buf),T=new TextDecoder(),o={};let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('not a zip');let p=v.getUint32(e+16,true);
+  for(let k=v.getUint16(e+10,true);k--;){const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),h=v.getUint32(p+42,true),nm=T.decode(u.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;if(!/^xl\/(sharedStrings|worksheets\/[^/]+)\.xml$/i.test(nm))continue;
+    const a=h+30+v.getUint16(h+26,true)+v.getUint16(h+28,true),d=u.subarray(a,a+cs);o[nm]=m===0?T.decode(d):await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}return o}
+const colN=r=>[...r.replace(/\d/g,'')].reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1;
+async function readSheet(f){
+  if(/\.csv$/i.test(f.name)){const t=(await f.text()).replace(/^\ufeff/,''),R=[[]];let c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];if(q){if(x==='"'){if(t[i+1]==='"'){c+=x;i++}else q=false}else c+=x}else if(x==='"')q=true;else if(x===','){R[R.length-1].push(c);c=''}else if(x==='\n'){R[R.length-1].push(c.replace(/\r$/,''));c='';R.push([])}else c+=x}R[R.length-1].push(c);return[R]}
+  const Z=await unzip(await f.arrayBuffer()),X=t=>new DOMParser().parseFromString(t,'application/xml'),tx=e=>[...e.getElementsByTagName('t')].map(t=>t.textContent).join(''),ss=Z['xl/sharedStrings.xml']?[...X(Z['xl/sharedStrings.xml']).getElementsByTagName('si')].map(tx):[];
+  return Object.keys(Z).filter(k=>/worksheets/.test(k)).sort().map(k=>[...X(Z[k]).getElementsByTagName('row')].map(r=>{const o=[];[...r.getElementsByTagName('c')].forEach((c,i)=>{const t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0],at=c.getAttribute('r');o[at?colN(at):i]=t==='s'&&v?ss[+v.textContent]:t==='inlineStr'?tx(c):v?(t==='str'?v.textContent:Number(v.textContent)):''});return Array.from(o,x=>x??'')}))}
+const cellD=v=>typeof v==='number'?(v>20000&&v<90000?new Date(Date.UTC(1899,11,30)+Math.floor(v)*864e5).toISOString().slice(0,10):''):/^\d{4}-\d{2}-\d{2}/.test(v)?v.slice(0,10):readDate(String(v));
+const cellN=v=>{if(typeof v==='number')return v;const t=String(v).replace(/[₹,\s]|rs\.?|inr/gi,'');return /^-?\d+(\.\d+)?$/.test(t)?Number(t):0};
+function parseSheets(S){
+  const HX=[['id',/isin/i],['mt',/maturity|redemption date/i],['c',/(current|market|present)\s*(value|val|amt|amount)|^value$/i],['inv',/invested|purchase\s*(value|cost)|cost\s*value|buy\s*value|investment\s*(amount|value|cost)/i],['fv',/face\s*value/i],['u',/units|quantity|qty|balance/i],['n',/bond|security|scheme|fund|stock|instrument|company|issuer|name|symbol/i]];
+  const all=[];let tot=0,asOf='',txt='';
+  for(const R of S){let col=null;for(const r of R){const t=r.map(String);txt+=' '+t.join(' ');
+      if(!asOf){const k=t.findIndex(x=>/date of report|report (generation )?date|as (on|of)\b|generated on/i.test(x));if(k>=0)asOf=cellD(r[k])||cellD(r[k+1]??'')}
+      const m={};t.forEach((x,i)=>{if(!x||x.length>45||typeof r[i]==='number')return;const h=HX.find(([k,q])=>m[k]===undefined&&q.test(x));if(h)m[h[0]]=i});
+      if(m.n!==undefined&&(m.inv!==undefined||m.c!==undefined)&&Object.keys(m).length>=3){col=m;continue}if(!col)continue;
+      const inv=col.inv!==undefined?cellN(r[col.inv]??0):0,c=col.c!==undefined?cellN(r[col.c]??0):0,nm=String(r[col.n]??'').trim();if(t.some(x=>/^\s*(grand\s*)?total\s*:?\s*$/i.test(x))){tot+=inv;continue}if(!nm||!(inv>0||c>0))continue;
+      const mt=col.mt!==undefined?cellD(r[col.mt]??''):'',id=col.id!==undefined?String(r[col.id]??''):'',o=all.find(x=>x.id&&x.id===id&&x.mt===mt);
+      if(o){o.inv+=inv;o.full+=c;o.fv+=col.fv!==undefined?cellN(r[col.fv]??0):0}else all.push({n:nm,id,inv,full:c,fv:col.fv!==undefined?cellN(r[col.fv]??0):0,pr:0,ip:0,mt,on:true,y:all.length})}}
+  if(!all.length)return null;if(!asOf||asOf>today())asOf=today();
+  all.forEach(r=>{r.old=!!r.mt&&r.mt<asOf;r.on=!r.old;if(r.mt)r.n+=" "+new Date(r.mt+'T00:00').toLocaleDateString('en-IN',{month:'short'}).slice(0,3)+"'"+r.mt.slice(2,4)});
+  return{rows:all,ti:/bond|debenture|ncd/i.test(txt)?'Bonds':/scheme|mutual fund/i.test(txt)?'Mutual Fund':/stock|equity/i.test(txt)?'Stocks':'Holdings',pdf:true,xls:true,cost:!all.some(r=>r.full>0),hc:0,hi:tot,asOf,words:new Set(txt.toLowerCase().match(/[a-z]{4,}/g)||[]),net:false};
+}
+/* No current value in the file: keep the gain you already had, and move by what you've added or got back. */
+function costV(q,L){if(q.cv>0)return q.cv;const h=H.get(q.tg.main),i=sumR(L,'i');return h&&n(h.current)&&n(h.invested)?Math.max(0,n(h.current)+i-n(h.invested)):i}
+const setNet=q=>q.rows.forEach(r=>{const t=v=>Math.round(v*100)/100;r.c=t(q.cost?r.inv:q.net?r.full-r.pr-r.ip:r.full);r.i=t(q.net?r.inv-r.pr:r.inv)});
+/* The saved entry is bigger than the report by exactly another holding: that money is in twice. */
+function twice(q,id){if(!q.pdf)return'';const h=H.get(id);if(!h)return'';const d=n(h.invested)-q.rows.filter(r=>r.on).reduce((a,r)=>a+r.inv,0);if(d<1000)return'';for(const[k,o]of H)if(k!==id&&n(o.invested)>1000&&Math.abs(n(o.invested)-d)<=Math.max(2,d*.0005))return k;return''}
+function homePdf(q){const inv=q.rows.reduce((a,r)=>a+r.inv,0);let best='',bs=0;for(const[id,h]of H){let s=q.ti==='Bonds'&&clsOf(h)==='Bonds'?4:0;if(n(h.invested)&&Math.abs(n(h.invested)-inv)/inv<.002)s+=6;if(twice(q,id))s+=6;for(const w of new Set((h.name||'').toLowerCase().match(/[a-z]{4,}/g)||[]))if(q.words.has(w)&&!/^(bonds?|gold|fund|funds|deposit)$/.test(w))s+=1.5;s+=6*(h.parts||[]).filter(p=>q.rows.some(r=>keyR(r.n)===keyR(p.n))).length/Math.max(1,(h.parts||[]).length);if(s>bs){bs=s;best=id}}return bs>=6?best:''}
+/* Try one way of reading; if rows are missing or unclear, try others and combine what each got right. */
+const okList=l=>l&&l.rows.every(r=>r.c>0&&r.i>0)&&!(l.hc&&Math.abs(l.rows.reduce((a,r)=>a+r.c,0)-l.hc)>2);
+async function readAll(w,c){
+  const ws=await readShot(w,c);let li=parseList(ws),all=ws;const listy=li||ws.filter(q=>/\d,\d{3}/.test(q.t)&&!/%/.test(q.t)).length>5;
+  if(listy&&!(okList(li)&&li.hc)){const V=li?[li]:[];
+    for(const m of['11','6']){const l=parseList(await readShot(w,c,m));if(l)V.push(l);if(m==='11'&&V.length>1&&V.every(okList)&&V[0].rows.length===V[1].rows.length&&V[0].rows.every((r,k)=>r.c===V[1].rows[k].c&&r.i===V[1].rows[k].i))break}
+    if(V.length){const big=V.slice().sort((a,b)=>b.rows.length-a.rows.length)[0],gap=Math.max(30,Math.min(...big.rows.slice(1).map((r,k)=>r.y-big.rows[k].y)))*.4,B=[];
+      for(const l of V)for(const r of l.rows){const o=B.find(x=>Math.abs(x.y-r.y)<gap);o?o.v.push(r):B.push({y:r.y,v:[r]})}
+      /* Each figure is a vote. No majority means it is marked as unsure. */
+      const pick=(v,k)=>{const t=new Map();v.forEach(r=>{if(r[k]>0)t.set(r[k],(t.get(r[k])||0)+1)});const o=[...t].sort((a,b)=>b[1]-a[1]);return o.length?[o[0][0],o.length>1&&o[0][1]===o[1][1]]:[0,false]};
+      li={...big,rows:B.sort((a,b)=>a.y-b.y).map(b=>{const[cv,a]=pick(b.v,'c'),[iv,d]=pick(b.v,'i');return{n:b.v.map(r=>r.n).sort((p,q)=>b.v.filter(r=>r.n===q).length-b.v.filter(r=>r.n===p).length)[0],c:cv,i:iv,y:b.y,on:true,q:a||d}}).filter(r=>r.c>0||r.i>0)};
+      const h=V.find(l=>l.hc);if(h){li.hc=h.hc;li.hi=h.hi}const t=V.find(l=>l.ti!=='Holdings');if(t)li.ti=t.ti}}
+  return{ws:all,li,listy:!!listy};
+}
+async function takeShots(files){
+  const F=[...files].filter(f=>/^image\/|pdf$/.test(f.type)||/\.(pdf|xlsx|csv)$/i.test(f.name));if(!F.length){impMsg='Choose a PNG or JPG screenshot, or a PDF, Excel (.xlsx) or CSV report.';drawImp();return}if(impBusy)return;impBusy=true;let bad=0,why='',seen='';impSaw=[];
+  for(let i=0;i<F.length;i++){impMsg='Reading '+(i+1)+' of '+F.length+(ocrW?'…':'… The first one takes longer.');drawImp();
+    const xl=/\.(xlsx|csv)$/i.test(F[i].name);if(xl||/pdf$/i.test(F[i].type)||/\.pdf$/i.test(F[i].name)){try{const r=xl?null:await readPdf(F[i]);if(r&&r.pics){F.push(...r.pics);continue}const q=xl?parseSheets(await readSheet(F[i])):parseReport(r);if(!q){bad++;why=' That report has no holdings table I know how to read yet.';continue}
+        q.k=++impN;q.us=[];q.split=false;setNet(q);q.tg={main:homePdf(q)};const h=H.get(q.tg.main);q.nm=h?h.name:'';if(h&&twice(q,q.tg.main)&&mixed(h))q.nm=(h.name.replace(/\s*(and|\+|&)?\s*(gold|silver)\b/gi,'').trim()||'Bonds');IMP.push(q)}
+      catch(e){console.warn(e);bad++;why=e&&e.name==='PasswordException'?' That PDF has a password. Open it, save a copy without the password, and choose that.':xl?' The file could not be opened. If it has a password, save a copy without one.':' The PDF reader could not open it. Check your connection and try again.'}continue}
+    try{const{u,c}=await prep(F[i]),w=await reader(),{ws,li,listy}=await readAll(w,c);seen=ws.slice().sort((a,b)=>Math.abs(a.y0-b.y0)<14?a.x0-b.x0:a.y0-b.y0).map(q=>q.t).join(' ').slice(0,1500);
+      if(li){const old=IMP.find(q=>q.rows&&q.ti===li.ti);if(old){old.us.push(u);for(const r of li.rows)if(!old.rows.some(x=>keyR(x.n)===keyR(r.n)))old.rows.push(r);old.hc=old.hc||li.hc;old.hi=old.hi||li.hi}else IMP.push({k:++impN,us:[u],...li,split:true,tg:{}});
+        const q=old||IMP[IMP.length-1];for(const[g,L]of groupsR(q))if(!q.tg[g])q.tg[g]=homeFor(q,g,L);continue}
+      if(listy){impSaw.push([u,seen]);continue}
+      const r=parseShot(ws),hid=guessHolding(r);
+      if(!r.cur&&!r.inv&&!r.miss){impSaw.push([u,seen]);continue}IMP.push({k:++impN,u,r,hid,cur:r.cur,inv:r.inv,end:r.end,name:''})}
+    catch(e){console.warn(e);bad++;why=ocrW?'':' The reader could not load. Check your connection and try again.'}}
+  impBusy=false;bad+=0;impMsg=(IMP.length?'Check the figures before you save.':'')+(bad?' '+bad+(bad===1?' file':' files')+' had no figures I could read.'+why:'');drawImp();
+}
+function impNote(q){const h=H.get(q.hid);if(!q.hid)return'<p class="wn">Choose which holding this is.</p>';if(!n(q.cur))return'<p class="wn">I couldn’t read the current value. Type it from the picture.</p>';if(!h)return'<p class="df">Adds a new holding.</p>';const d=n(q.cur)-n(h.current),p=n(h.current)?Math.abs(d)/n(h.current):1;
+  return`<p class="df">${d===0?'Same as the saved value.':'Was '+esc(inr(n(h.current)))+', '+(d>0?'up ':'down ')+`<b>${esc(inr(Math.abs(d)))}</b>.`}${q.inv?'':q.r.noInv?'':' Invested stays the same.'}</p>`+(!q.inv&&q.r.noInv?'<p class="wn">I couldn’t read the invested amount. Type it, or leave it blank to keep the saved one.</p>':'')+(p>.25?'<p class="wn">Big change. Check the figure and the holding.</p>':q.r.guess?'<p class="wn">No “current value” label found, so this figure is a guess.</p>':'')+(q.r.sum===1&&q.cur===q.r.cur&&q.inv===q.r.inv?'<p class="df up">Checked: invested plus returns equals the current value.</p>':!q.r.sum&&q.cur===q.r.cur&&!q.r.guess?'<p class="df">Nothing else on this screen confirms the figure, so compare it with the picture.</p>':q.r.sum===-1?'<p class="wn">Invested and returns don’t add up to the current value. Check each figure.</p>':'')+(autoValue(h)!==null?'<p class="df">This holding updates itself, so its value may change again.</p>':'')}
+function drawImp(){
+  $('impS').textContent=impMsg;$('impL').innerHTML=IMP.map(q=>q.rows?listCard(q):`<div class="ic${q.big?' xl':''}" data-k="${q.k}"><button type="button" class="th" aria-label="${q.big?'Shrink':'Enlarge'} picture"><img src="${q.u}" alt="Your screenshot"></button><div class="fs"><label><span>Holding</span><select data-i="hid"><option value="">Choose…</option>${[...H].map(([id,h])=>`<option value="${esc(id)}"${id===q.hid?' selected':''}>${esc(h.name||'Untitled')}</option>`).join('')}<option value="new"${q.hid==='new'?' selected':''}>+ New holding</option></select></label>${q.hid==='new'?`<div class="f2"><label><span>Name</span><input type="text" data-i="name" value="${esc(q.name)}"></label><label><span>Category</span><select data-i="cat">${opts(CATS,q.cat||'Other')}</select></label></div>`:''}
+    <div class="f2"><label><span>Current value (₹)</span><input type="number" inputmode="decimal" data-i="cur" value="${q.cur||''}"></label><label><span>Invested (₹)</span><input type="number" inputmode="decimal" data-i="inv" value="${q.inv||''}" placeholder="No change"></label>${q.r.end?`<label><span>Matures on</span><input type="date" data-i="end" value="${esc(q.end)}"></label>`:''}</div><div class="nt">${impNote(q)}</div><button type="button" class="rm">Skip this one</button></div></div>`).join('');
+  $('impL').insertAdjacentHTML('beforeend',impSaw.map(([u,t],i)=>`<div class="ic" data-saw="${i}"><div class="th" style="height:150px;overflow:hidden;border-radius:8px"><img src="${u}" alt="Your screenshot"></div><div class="fs"><p class="wn">I couldn’t turn this picture into holdings.</p><p class="df">In a fund or stock app, tap the small arrows above the list until it says <b>Current (Invested)</b>, then take the screenshot again.</p><details class="how"><summary>What I read</summary><textarea readonly rows="6" style="width:100%;font:inherit;font-size:13px;background:var(--field);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px">${esc(t||'No text at all')}</textarea></details><button type="button" data-cs="${i}">Copy what it read</button></div></div>`).join(''));
+  impBtn();
+  const G=[];for(const[id,h]of H)(h.hist||[]).forEach((e,i)=>G.push({id,h,e,last:i===h.hist.length-1}));G.sort((a,b)=>(b.e.t||0)-(a.e.t||0));
+  $('impG').innerHTML=G.length?'<h4>Recent updates</h4>'+G.slice(0,12).map(({id,h,e,last})=>`<div class="lg"><div>${esc(h.name||'Untitled')}<br><span>${esc(fmtDate(e.d))}, ${e.s==='photo'?'screenshot':e.s==='pdf'?'PDF':e.s==='xls'?'spreadsheet':'typed'}: ${esc(inr(e.pc))} to ${esc(inr(e.c))}</span></div>${last&&n(h.current)===n(e.c)&&n(h.invested)===n(e.i)?`<button type="button" data-undo="${esc(id)}">Undo</button>`:''}</div>`).join(''):'';
+}
+const impBtn=()=>{const g=IMP.reduce((a,q)=>a+(q.rows?groupsR(q).filter(([g,L])=>readyR(q,g,L)).length:q.hid&&n(q.cur)>0?1:0),0);$('impOk').disabled=!g||impBusy||readOnly||!db;$('impOk').textContent=g?'Save '+g+(g===1?' update':' updates'):'Save updates'};
+const histAdd=(h,c,i,s)=>{const L=[...(h.hist||[])],l=L[L.length-1],e={t:Date.now(),d:today(),s,pc:n(h.current),pi:n(h.invested),c:n(c),i:n(i)};if(s==='typed'&&l&&l.s==='typed'&&l.d===e.d){e.pc=l.pc;e.pi=l.pi;L.pop()}return[...L,e].slice(-40)};
+function openImp(){if(!db||!settingsReady){status('Your data is still loading. Try again in a moment.');return}$('imp').classList.add('on');impMsg='';drawImp();$('impF').focus()}
+function closeImp(){$('imp').classList.remove('on');impSaw.forEach(q=>URL.revokeObjectURL(q[0]));impSaw=[];IMP.forEach(q=>(q.us||[q.u]).forEach(u=>URL.revokeObjectURL(u)));IMP=[];renderAll()}
+document.addEventListener('click',e=>{if(e.target.closest('[data-imp]'))openImp()});
+$('impX').addEventListener('click',closeImp);$('impC').addEventListener('click',closeImp);$('imp').addEventListener('keydown',e=>{if(e.key==='Escape')closeImp()});
+$('impF').addEventListener('change',e=>{const f=[...e.target.files];e.target.value='';takeShots(f)});
+for(const v of['dragover','dragleave','drop'])$('impPick').addEventListener(v,e=>{e.preventDefault();$('impPick').classList.toggle('over',v==='dragover');if(v==='drop')takeShots(e.dataTransfer.files)});
+$('impL').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(!b)return;const t=b.closest('.ic').querySelector('textarea');b.closest('.ic').querySelector('details').open=true;Promise.resolve().then(()=>navigator.clipboard.writeText(t.value)).then(()=>{b.textContent='Copied'},()=>{t.select();b.textContent='Select and copy above'})});
+const impOf=e=>IMP.find(q=>q.k===+e.target.closest('.ic')?.dataset.k);
+$('impL').addEventListener('input',e=>{const q=impOf(e),k=e.target.dataset.i;if(q&&q.rows){const g=e.target.dataset.g,f=e.target.dataset.f2;q.open=!!e.target.closest('.ic').querySelector('details.how')?.open;if('nm'in e.target.dataset){q.nm=e.target.value;return}if('cv'in e.target.dataset){q.cv=n(e.target.value);return}if(g){q.tg[g]=e.target.value;if(q.pdf)q.nm=H.get(e.target.value)?.name||'';drawImp()}else if(f==='on'){q.rows[+e.target.dataset.r].on=e.target.checked;q.open=true;drawImp()}else if(f){{const r=q.rows[+e.target.dataset.r];r[f]=n(e.target.value);if(q.cost)r.c=r.i;r.q=false}impBtn()}return}if(!q||!k)return;q[k]=['cur','inv'].includes(k)?n(e.target.value):e.target.value;if(k==='hid'){drawImp();$('impL').querySelector(`[data-k="${q.k}"] select`).focus()}else{e.target.closest('.ic').querySelector('.nt').innerHTML=impNote(q);impBtn()}});
+$('impL').addEventListener('change',e=>{const q=impOf(e);if(q&&q.rows&&'cv'in e.target.dataset)drawImp();else if(q&&q.rows&&['c','i'].includes(e.target.dataset.f2)){q.open=true;drawImp()}});
+$('impL').addEventListener('click',e=>{const q=impOf(e);if(!q)return;if(q.rows){if(e.target.closest('[data-net]')){q.net=!q.net;setNet(q);drawImp()}else if(e.target.closest('[data-sp]')){q.split=!q.split;for(const[g,L]of groupsR(q))if(!q.tg[g])q.tg[g]=homeFor(q,g,L);drawImp()}else if(e.target.closest('.rm')){q.us.forEach(u=>URL.revokeObjectURL(u));IMP=IMP.filter(x=>x!==q);if(!IMP.length)impMsg='';drawImp()}return}if(e.target.closest('.th')){q.big=!q.big;drawImp()}else if(e.target.closest('.rm')){URL.revokeObjectURL(q.u);IMP=IMP.filter(x=>x!==q);if(!IMP.length)impMsg='';drawImp()}});
+$('impG').addEventListener('click',e=>{const b=e.target.closest('[data-undo]');if(!b||readOnly)return;const id=b.dataset.undo,h=H.get(id),l=h.hist[h.hist.length-1],p={current:l.pc,invested:l.pi,hist:h.hist.slice(0,-1),...(l.pa?{asOf:l.pa}:{}),...(l.pp?{parts:l.pp}:{}),...(l.pm?{mat:l.pm,name:l.pn}:{}),...(l.m?{mat:(h.mat||[]).filter(x=>x.d!==l.m)}:{})};H.set(id,{...h,...p});fillRow(id);save(id,p);keepSnap();drawImp()});
+/* Any update by screenshot refreshes today's net worth record. */
+function keepSnap(){if(!db||readOnly)return;const t=totals(visible()),d=today();db.doc('snapshots/'+d).set({date:d,netWorth:t.cur,invested:t.inv,auto:true}).catch(onWriteErr)}
+$('impOk').addEventListener('click',async()=>{
+  if(readOnly||!db)return;let nl=0;const lists=[];
+  for(const q of IMP.filter(q=>q.rows)){const G=groupsR(q),ok=G.filter(([g,L])=>readyR(q,g,L));if(!ok.length)continue;$('impOk').disabled=true;
+    const by=new Map();for(const[g,L]of ok){const k=q.tg[g]==='new'?'new:'+g:q.tg[g];by.set(k,[...(by.get(k)||[]),...L])}
+    for(const[k,L]of by){const c=q.cost?Math.round(costV(q,L)):sumR(L,'c'),i=sumR(L,'i'),parts=L.map(r=>({n:r.n.slice(0,80),c:Math.round(n(r.c)),i:Math.round(n(r.i)),...(r.mt?{m:r.mt}:{}),...(q.cost?{k:1}:{})})),mats=q.pdf?L.filter(r=>r.mt).map(r=>({d:r.mt,a:Math.round(r.fv||r.inv-r.pr),n:r.n.slice(0,80),s:'pdf'})):[],on=q.pdf&&q.asOf||today();nl++;
+      if(k.startsWith('new:')){const mt=k==='new:metal';try{await db.collection('holdings').doc().set({name:mt?'Gold and silver funds':q.ti,category:mt?'Gold':q.ti==='Stocks'?'Equity / Stocks':q.ti==='Mutual Fund'?'Mutual Funds':q.ti==='Bonds'?'Debt / Bonds':'Other',invested:i,current:c,asOf:on,order:Date.now(),parts,...(mats.length?{mat:mats}:{})})}catch(e){onWriteErr(e)}continue}
+      const h=H.get(k);if(!h)continue;const hist=histAdd(h,c,i,'photo').map((e,x,A)=>{if(x<A.length-1&&(e.pp||e.pm)){const{pp,pm,pn,...o}=e;return o}return e}),l=hist[hist.length-1];if(h.asOf)l.pa=h.asOf;l.pp=h.parts||[];if(q.pdf){l.s=q.xls?'xls':'pdf';l.pm=h.mat||[];l.pn=h.name||''}const p={current:c,invested:i,asOf:on,hist,parts,...(q.pdf?{mat:[...(h.mat||[]).filter(m=>m.s!=='pdf'),...mats],name:(q.nm||h.name||'').trim()||h.name}:{})};H.set(k,{...h,...p});fillRow(k);save(k,p)}
+    if(ok.length===G.length)lists.push(q);else for(const[,L]of ok)L.forEach(r=>r.on=false)}
+  lists.forEach(q=>q.us.forEach(u=>URL.revokeObjectURL(u)));IMP=IMP.filter(q=>!lists.includes(q));
+  const go=IMP.filter(q=>!q.rows&&q.hid&&n(q.cur)>0);if(!go.length&&!nl)return;$('impOk').disabled=true;
+  for(const q of go){const words=q.r.words.filter(w=>!DULL.has(w)).slice(0,14),m=q.r.end&&q.end?{d:q.end,a:q.r.mamt||n(q.cur),n:''}:null;
+    if(q.hid==='new'){const h={name:q.name.trim()||'New holding',category:q.cat||'Other',invested:n(q.inv)||n(q.cur),current:n(q.cur),asOf:today(),order:Date.now(),ocr:words,...(m?{mat:[m]}:{})};try{await db.collection('holdings').doc().set(h)}catch(e){onWriteErr(e)}continue}
+    const h=H.get(q.hid);if(!h)continue;const i=n(q.inv)||n(h.invested),hist=histAdd(h,q.cur,i,'photo'),l=hist[hist.length-1];if(h.asOf)l.pa=h.asOf;const add=m&&!(h.mat||[]).some(x=>x.d===m.d)&&h.end!==m.d;if(add)l.m=m.d;
+    const p={current:n(q.cur),invested:i,asOf:today(),hist,ocr:words,...(add?{mat:[...(h.mat||[]),m]}:{})};H.set(q.hid,{...h,...p});fillRow(q.hid);save(q.hid,p)}
+  go.forEach(q=>URL.revokeObjectURL(q.u));IMP=IMP.filter(q=>!go.includes(q));renderAll();setTimeout(keepSnap,300);impMsg=(go.length+nl)+(go.length+nl===1?' holding':' holdings')+' updated. Undo below if something looks wrong.';drawImp();
+});
 function autoSnap(){
   if(autoSnapDone||!snapsReady||!db||readOnly||!H.size)return;autoSnapDone=true;const d=today();
   if(SNAPS.some(p=>p.date.slice(0,7)===d.slice(0,7)))return;
@@ -1235,7 +1553,7 @@ function makeRow(id){
 <label><span>Current (₹)</span><input data-f="current" type="number" inputmode="decimal" step="any" aria-label="Current value"></label>
 <div class="ret num"></div>
 <label class="dt"><span>Updated</span><input data-f="asOf" type="date" aria-label="Last updated"></label>
-<button type="button" class="del" aria-label="Delete holding">✕</button><div class="au" hidden></div>`;
+<button type="button" class="del" aria-label="Delete holding">✕</button><div class="au" hidden></div><details class="how pin" hidden><summary></summary><div></div></details>`;
   rows.set(id,d);return d;
 }
 function fillRow(id){
@@ -1249,6 +1567,7 @@ function fillRow(id){
   d.querySelector('.sn').textContent=h.name||'Untitled';d.querySelector('.sv').textContent=cr(n(h.current));
   d.querySelector('.sc').textContent=(h.category||'Other')+' · '+(ageDays(h.asOf)>90?'old: ':'')+fmtDate(h.asOf);
   const sr=d.querySelector('.sr');sr.textContent=r.textContent;sr.className='sr num '+(g>=0?'up':'down');
+  const pn=d.querySelector('.pin'),P=h.parts||[];pn.hidden=!P.length;if(P.length){pn.querySelector('summary').textContent="What's inside: "+P.length+(P.length===1?' item':' items');pn.querySelector('div').innerHTML=P.slice().sort((a,b)=>n(b.c)-n(a.c)).map(p=>{const g=n(p.c)-n(p.i);return `<div class="pl"><span>${esc(p.n)}</span><b class="num">${esc(inr(n(p.c)))}</b><small>Invested ${esc(inr(n(p.i)))}</small><small class="num ${g>=0?'up':'down'}">${p.k?'':g>=0?'+':'−'}${p.k?'At cost':n(p.i)?(Math.abs(g)/n(p.i)*100).toFixed(1)+'%':''}</small></div>`}).join('')}
   fillAuto(id);
   if(readOnly)d.querySelectorAll('input,select,button').forEach(e=>e.disabled=true);
 }
@@ -1305,6 +1624,7 @@ $('ledger').addEventListener('change',e=>{
   if(['invested','current','units','rate'].includes(f))v=n(v);
   const patch={[f]:v};h[f]=v;
   if(f==='current'){patch.asOf=today();h.asOf=patch.asOf}
+  if(f==='current'||f==='invested')patch.hist=h.hist=histAdd(H.get(id),h.current,h.invested,'typed');
   if(['rate','start','end','units','invested','category'].includes(f)){const v2=autoValue(h);if(v2!==null){patch.current=h.current=v2;patch.asOf=h.asOf=h.category==='Mutual Funds'&&h.navDate?h.navDate:today()}}
   H.set(id,h);fillRow(id);renderAll();save(id,patch);
 });
@@ -1729,6 +2049,7 @@ function startData(uid){
   let got=false;const timer=setTimeout(()=>{if(!got)status("Can't reach your database yet. Check your connection.")},10000);
   db.collection('holdings').onSnapshot(snap=>{applyHoldings(snap);autoUpdate();autoSnap();if(!got){got=true;clearTimeout(timer);status('All changes saved')}},e=>{clearTimeout(timer);status('Your holdings could not be loaded: '+e.message)});
   db.doc('settings/fire').onSnapshot(snap=>{if(snap.exists)S={...DEF,...snap.data()};settingsReady=true;if(!Q0)Q0=Object.fromEntries(Object.values(FIELDS).map(k=>[k,S[k]]));fillSettings();renderAll();autoUpdate()},()=>{});
+  db.doc('settings/family').onSnapshot(snap=>{FAM=snap.exists?{...snap.data()}:{};renderFam()},()=>{});
   db.collection('milestones').onSnapshot(snap=>{const seen=new Set();for(const d of snap.docs){seen.add(d.id);const m={...d.data()};const c=cards.get(d.id),ae=document.activeElement;if(c&&c.contains(ae)&&ae.dataset.f&&MSD.has(d.id))m[ae.dataset.f]=MSD.get(d.id)[ae.dataset.f];MSD.set(d.id,m)}for(const id of [...MSD.keys()])if(!seen.has(id))MSD.delete(id);$('cardsEmpty').textContent='No milestones yet. Start with "Plan my milestones".';renderAll()},()=>{});
   db.collection('snapshots').onSnapshot(snap=>{SNAPS=snap.docs.map(d=>d.data()).filter(p=>p&&typeof p.date==='string');snapsReady=true;renderHist();renderOverview();autoSnap()},()=>{});
 }
