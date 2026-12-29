@@ -781,7 +781,7 @@ body.enter :is(.top,.nw,.att,.og>*){animation:rise .5s ease backwards}body.enter
 <div id="lock" role="dialog" aria-modal="true" aria-labelledby="lockT"><div class="in">
   <div class="brand full"><svg class="mk live" viewBox="0 -1 232 97" aria-hidden="true"><defs><clipPath id="lc2"><path fill="#BB9C5B" d="M0 34.7L116 80.6V96.0L0 50.1Z"/><path fill="#FDDC96" d="M232 34.7L116 80.6V96.0L232 50.1Z"/><path fill="#BB9C5B" d="M29 22.8L116 57.3V72.7L29 38.2Z"/><path fill="#FDDC96" d="M203 22.8L116 57.3V72.7L203 38.2Z"/><path fill="#BB9C5B" d="M58 11.0L116 34.0V49.4L58 26.4Z"/><path fill="#FDDC96" d="M174 11.0L116 34.0V49.4L174 26.4Z"/><path fill="#BB9C5B" d="M87 -0.8L116 10.7V26.1L87 14.6Z"/><path fill="#FDDC96" d="M145 -0.8L116 10.7V26.1L145 14.6Z"/></clipPath><linearGradient id="lg2"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs><g style="--i:0"><path fill="#BB9C5B" d="M0 34.7L116 80.6V96.0L0 50.1Z"/><path fill="#FDDC96" d="M232 34.7L116 80.6V96.0L232 50.1Z"/></g><g style="--i:1"><path fill="#BB9C5B" d="M29 22.8L116 57.3V72.7L29 38.2Z"/><path fill="#FDDC96" d="M203 22.8L116 57.3V72.7L203 38.2Z"/></g><g style="--i:2"><path fill="#BB9C5B" d="M58 11.0L116 34.0V49.4L58 26.4Z"/><path fill="#FDDC96" d="M174 11.0L116 34.0V49.4L174 26.4Z"/></g><g style="--i:3"><path fill="#BB9C5B" d="M87 -0.8L116 10.7V26.1L87 14.6Z"/><path fill="#FDDC96" d="M145 -0.8L116 10.7V26.1L145 14.6Z"/></g><g clip-path="url(#lc2)"><rect class="glint" x="-70" y="-10" width="70" height="120" fill="url(#lg2)"/></g></svg><p class="eb">Financial intelligence</p><h2 class="nm" id="lockT"><svg class="wm" role="img" aria-label="Arthstone"><use href="#lgW"/></svg></h2><p class="tg">Wealth That Endures.</p></div>
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M12 11v3a8 8 0 0 1-1.5 4.7M8.5 9.5A4 4 0 0 1 16 11v2c0 2-.4 4-1.2 5.7M5 15.5c.6-1.4 1-2.9 1-4.5a6 6 0 0 1 9.6-4.8M18 9.5c.3.5.5 1 .5 1.5v2c0 1.6-.2 3.1-.6 4.5M9 13v-2a3 3 0 0 1 .2-1"/></svg>
-  <p style="margin:0">Locked. Use your fingerprint or face to open.</p>
+  <p style="margin:0" id="lockSay">Locked. Use your fingerprint or face to open.</p>
   <button type="button" class="pri" id="lockGo">Unlock</button>
   <p id="lockMsg"></p>
   <button type="button" id="lockPw">Use password instead</button>
@@ -2437,10 +2437,15 @@ let me={id:'',email:''},hiddenAt=0,unlocking=false;
    Phones and tablets stay signed in. Computers keep the sign-in in memory only, so closing,
    reopening or refreshing the app asks for the password again. */
 const PC=!(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
+const ASKW='wl_pwe',askPw=()=>PC||lsGet(ASKW)==='1';
 const IDLE=15*60000,HAND='wl_hand';
 const memStore={v:{},getItem(k){return k in this.v?this.v[k]:null},setItem(k,x){this.v[k]=x},removeItem(k){delete this.v[k]}};
+/* Where the sign-in lives: in memory if this device asks every time, otherwise saved on the phone behind the fingerprint. */
+const store={getItem:k=>askPw()?memStore.getItem(k):lsGet(k),setItem:(k,x)=>askPw()?memStore.setItem(k,x):lsSet(k,x),removeItem:k=>{memStore.removeItem(k);lsSet(k,null)}};
+function setAsk(on){if(PC)return;let ks=[];try{ks=Object.keys(localStorage).filter(k=>/^sb-.+-auth-token/.test(k))}catch(_){}
+  if(on){ks.forEach(k=>{memStore.v[k]=lsGet(k);lsSet(k,null)});lsSet(ASKW,'1')}else{lsSet(ASKW,null);for(const k in memStore.v)if(/^sb-.+-auth-token/.test(k))lsSet(k,memStore.v[k]);memStore.v={}}}
 /* Switching person reloads the page: pass the sign-in across that one reload, then wipe it. */
-function handOver(){if(PC)try{sessionStorage.setItem(HAND,JSON.stringify({t:Date.now(),v:memStore.v}))}catch(_){}}
+function handOver(){if(askPw())try{sessionStorage.setItem(HAND,JSON.stringify({t:Date.now(),v:memStore.v}))}catch(_){}}
 function takeOver(){let h=null;try{h=JSON.parse(sessionStorage.getItem(HAND));sessionStorage.removeItem(HAND)}catch(_){}if(h&&h.v&&Date.now()-h.t<8000)memStore.v=h.v}
 /* Forget any sign-in an older version of the app left on this computer. */
 async function dropSaved(){
@@ -2461,12 +2466,12 @@ async function leave(scope,why){
   location.reload();
 }
 let lastUse=Date.now();
-if(PC){
-  const idle=()=>{if(me.id&&Date.now()-lastUse>IDLE){$('lock').classList.remove('on');showLogin('Signing out…');$('lg_btn').disabled=true;leave('local','You were signed out after 15 minutes without use.')}};
+{
+  const idle=()=>{if(askPw()&&me.id&&Date.now()-lastUse>IDLE){$('lock').classList.remove('on');showLogin('Signing out…');$('lg_btn').disabled=true;leave('local','You were signed out after 15 minutes without use.')}};
   const used=()=>{if(Date.now()-lastUse>IDLE)idle();else lastUse=Date.now()};
   ['pointerdown','keydown','wheel','touchstart'].forEach(k=>addEventListener(k,used,{passive:true,capture:true}));
   setInterval(idle,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)idle()});
-  addEventListener('pageshow',e=>{if(e.persisted&&me.id)location.reload()});
+  addEventListener('pageshow',e=>{if(e.persisted&&me.id&&askPw())location.reload()});
 }
 async function bioOk(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(_){return false}}
 function lockLabel(){$('lockBtn').textContent='Fingerprint lock: '+(lsGet(LK)?'on':'off')}
@@ -2478,23 +2483,31 @@ async function unlock(){
   unlocking=false;
 }
 function lockNow(){if(!lsGet(LK))return;$('lock').classList.add('on');setTimeout(unlock,300)}
-$('lockGo').addEventListener('click',unlock);
-$('lockPw').addEventListener('click',()=>leave('local'));
+$('lockGo').addEventListener('click',async()=>{if(!$('lock').classList.contains('setup'))return unlock();const b=$('lockGo');b.disabled=true;$('lockMsg').textContent='';const ok=await enrol();b.disabled=false;if(ok)setupDone();else $('lockMsg').textContent='That didn’t work. Try again, or choose your password.'});
+$('lockPw').addEventListener('click',()=>{if(!$('lock').classList.contains('setup'))return leave('local');setAsk(true);setupDone();status('This phone will ask for your password every time you open the app.')});
+async function enrol(){
+  try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Arthstone'},
+      user:{id:new TextEncoder().encode(me.id||'me').slice(0,64),name:me.email||'Arthstone',displayName:me.email||'Arthstone'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
+    lsSet(LK,b64(c.rawId));setAsk(false);lockLabel();status('Fingerprint is on. The app will ask for it every time you open it.');return true}
+  catch(e){status(e&&e.name==='NotAllowedError'?'Fingerprint lock was not turned on.':'Fingerprint lock is not available here: '+(e&&e.message||e))}
+  return false}
+/* First time on a phone: choose how it will be protected. There is no way past without choosing. */
+function setup(){const L=$('lock');L.classList.add('on','setup');$('lockSay').textContent='Protect your money on this phone. Choose how the app should open.';$('lockGo').textContent='Use my fingerprint or face';$('lockPw').textContent='Ask for my password every time';$('lockMsg').textContent='';$('lockGo').focus()}
+function setupDone(){const L=$('lock');L.classList.remove('on','setup');$('lockSay').textContent='Locked. Use your fingerprint or face to open.';$('lockGo').textContent='Unlock';$('lockPw').textContent='Use password instead';hiddenAt=0}
 let lockArm=0;
 $('lockBtn').addEventListener('click',async()=>{
   const b=$('lockBtn');
   if(lsGet(LK)){if(Date.now()-lockArm>3000){lockArm=Date.now();b.textContent='Tap again to turn off';setTimeout(lockLabel,3000);return}
     lsSet(LK,null);lockLabel();status('Fingerprint lock turned off on this device');return}
-  try{const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Arthstone'},
-      user:{id:new TextEncoder().encode(me.id||'me').slice(0,64),name:me.email||'Arthstone',displayName:me.email||'Arthstone'},
-      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'discouraged'},timeout:60000,attestation:'none'}});
-    lsSet(LK,b64(c.rawId));lockLabel();status('Fingerprint lock is on. The app will ask for it when you open it.')}
-  catch(e){status(e&&e.name==='NotAllowedError'?'Fingerprint lock was not turned on.':'Fingerprint lock is not available here: '+(e&&e.message||e))}
+  await enrol();
+  lockLabel()
 });
-document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!$('lock').classList.contains('on'))hiddenAt=Date.now()}else if(lsGet(LK)&&hiddenAt&&Date.now()-hiddenAt>60000)lockNow()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(!$('lock').classList.contains('on'))hiddenAt=Date.now()}else if(lsGet(LK)&&hiddenAt&&Date.now()-hiddenAt>15000)lockNow()});
 async function afterSignIn(user,fromSaved){me={id:user.id,email:user.email||''};
-  if(await bioOk()){$('lockBtn').hidden=PC&&pkCan();lockLabel();$('pkAdd').hidden=!(PC&&pkCan()&&!lsGet(PKK))}
+  const bio=await bioOk();if(!PC&&!lsGet(LK)&&lsGet(ASKW)!=='1'&&CFG.url!=='preview'){if(bio)setup();else{setAsk(true);status('Fingerprint isn’t available in this browser, so the app will ask for your password every time.')}}
+  if(bio){$('lockBtn').hidden=PC&&pkCan();lockLabel();$('pkAdd').hidden=!(PC&&pkCan()&&!lsGet(PKK))}
   let sw=0;try{sw=+sessionStorage.getItem('wl_sw');sessionStorage.removeItem('wl_sw')}catch(_){}if(fromSaved&&!(Date.now()-sw<8000))lockNow()}
 
 /* Fingerprint or face sign-in (passkey). The key stays in the device; the app only learns that it was you. */
@@ -2548,8 +2561,8 @@ $('signOut').addEventListener('click',()=>{closePeople();status('Signing out…'
 let outArm=0;$('outAll').addEventListener('click',()=>{const b=$('outAll');if(Date.now()-outArm>4000){outArm=Date.now();b.textContent='Tap again to sign out every device';setTimeout(()=>{b.textContent='Sign out on all devices'},4000);return}closePeople();status('Signing out every device…');leave('global')});
 (async()=>{
   if(!window.supabase||!CFG.url||/YOUR_/.test(CFG.url+CFG.anonKey)){status('Setup needed: add your Supabase URL and key to config.js.');showLogin('Setup needed: add your Supabase project URL and anon key to config.js, then reload.');$('lg_btn').disabled=true;return}
-  if(PC){$('pcNote').hidden=false;await dropSaved();takeOver()}
-  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,...(CFG.passkeys?{experimental:{passkey:true}}:{}),...(PC?{storage:memStore}:{})}});
+  if(askPw()){$('pcNote').hidden=false;if(!PC)$('pcNote').textContent='This phone asks for your password every time you open the app.';await dropSaved();takeOver()}
+  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,...(CFG.passkeys?{experimental:{passkey:true}}:{}),storage:store}});
   const{data:{session}}=await sb.auth.getSession();
   if(session){startData(session.user.id);afterSignIn(session.user,true)}else{let y='';try{y=sessionStorage.getItem('wl_why')||'';sessionStorage.removeItem('wl_why')}catch(_){}status('Sign in to see your wealth.');showLogin(y)}
 })();
