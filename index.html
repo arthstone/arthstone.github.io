@@ -641,7 +641,7 @@ body.hide input[type=number]{filter:blur(7px)}
 .pf{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:14px}.pf .ck{display:flex;gap:10px;align-items:center;min-height:44px}.pf .ck input{width:22px;height:22px;min-height:22px}
 </style>
 <div id="ppl" role="dialog" aria-modal="true" aria-labelledby="pplT"><div class="nb"><div class="nh"><div class="r1"><h3 id="pplT">Whose money?</h3><button type="button" id="pplX" aria-label="Close">✕</button></div></div>
-  <div class="nc"><div id="pplL" style="display:grid;gap:10px"></div><details class="how"><summary>Add or rename a member</summary><form class="pf" id="pplF"><label><span class="note">Who</span><select id="pfW"></select></label><label><span class="note">Name</span><input type="text" id="pfN" maxlength="30" required></label><label class="ck"><input type="checkbox" id="pfR"><span>Use FIRE planning for this person</span></label><button type="submit" class="pri">Save member</button></form></details></div></div></div>
+  <div class="nc"><div id="pplL" style="display:grid;gap:10px"></div><details class="how"><summary>Add or rename a member</summary><form class="pf" id="pplF"><label><span class="note">Who</span><select id="pfW"></select></label><label><span class="note">Name</span><input type="text" id="pfN" maxlength="30" required></label><label class="ck"><input type="checkbox" id="pfR"><span>Use FIRE planning for this person</span></label><button type="submit" class="pri">Save member</button></form></details><button type="button" id="outAll">Sign out on all devices</button></div></div></div>
 <style>
 #imp{position:fixed;inset:0;z-index:49;background:rgba(5,8,12,.6);display:none;align-items:center;justify-content:center;padding:14px}#imp.on{display:flex}
 #imp .nh .r1{grid-template-columns:minmax(0,1fr) auto}#imp .nf{grid-template-columns:1fr 2fr}
@@ -680,6 +680,7 @@ body.hide input[type=number]{filter:blur(7px)}
     <label><span>Password</span><input id="lg_pw" type="password" autocomplete="current-password" required></label>
     <button type="submit" class="pri" id="lg_btn">Sign in</button>
     <p id="loginMsg"></p>
+    <p class="note" id="pcNote" hidden>On a computer, the app asks for your password every time you open it.</p>
   </form>
 </div>
 <style>
@@ -1348,7 +1349,7 @@ async function goPerson(p,v='home',to=''){
   if(p===PID){$('ppl').classList.remove('on');show(v);try{history.replaceState(null,'','#'+v)}catch(_){}jump();return}
   if(document.activeElement)document.activeElement.blur();status('Switching…');await new Promise(r=>setTimeout(r,750));for(let k=0;k<40&&PEND;k++)await new Promise(r=>setTimeout(r,200));
   if(PEND){status('Still saving. Try switching again in a moment.');closePeople();return}
-  lsSet('wl_prof',p||null);try{sessionStorage.setItem('wl_sw',Date.now());if(to)sessionStorage.setItem('wl_to',to);history.replaceState(null,'','#'+v)}catch(_){}location.reload()}
+  lsSet('wl_prof',p||null);try{sessionStorage.setItem('wl_sw',Date.now());if(to)sessionStorage.setItem('wl_to',to);history.replaceState(null,'','#'+v)}catch(_){}handOver();location.reload()}
 $('who').addEventListener('click',openPeople);$('pplX').addEventListener('click',closePeople);$('ppl').addEventListener('keydown',e=>{if(e.key==='Escape')closePeople()});$('ppl').addEventListener('click',e=>{if(e.target===$('ppl'))closePeople()});
 $('pplL').addEventListener('click',e=>{const b=e.target.closest('.pr');if(!b)return;if('fy'in b.dataset){closePeople();show('family');try{history.replaceState(null,'','#family')}catch(_){}}else goPerson(b.dataset.p)});
 $('pfW').addEventListener('change',pfFill);
@@ -2255,6 +2256,41 @@ const unb64=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),c=>c.
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(_){return null}};
 const lsSet=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(_){}};
 let me={id:'',email:''},hiddenAt=0,unlocking=false;
+/* ---------- staying signed in ----------
+   Phones and tablets stay signed in. Computers keep the sign-in in memory only, so closing,
+   reopening or refreshing the app asks for the password again. */
+const PC=!(/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1));
+const IDLE=15*60000,HAND='wl_hand';
+const memStore={v:{},getItem(k){return k in this.v?this.v[k]:null},setItem(k,x){this.v[k]=x},removeItem(k){delete this.v[k]}};
+/* Switching person reloads the page: pass the sign-in across that one reload, then wipe it. */
+function handOver(){if(PC)try{sessionStorage.setItem(HAND,JSON.stringify({t:Date.now(),v:memStore.v}))}catch(_){}}
+function takeOver(){let h=null;try{h=JSON.parse(sessionStorage.getItem(HAND));sessionStorage.removeItem(HAND)}catch(_){}if(h&&h.v&&Date.now()-h.t<8000)memStore.v=h.v}
+/* Forget any sign-in an older version of the app left on this computer. */
+async function dropSaved(){
+  let ks=[];try{ks=Object.keys(localStorage).filter(k=>/^sb-.+-auth-token/.test(k))}catch(_){}
+  if(!ks.length)return;
+  try{const old=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:false}});
+    await Promise.race([old.auth.signOut({scope:'local'}),new Promise(r=>setTimeout(r,4000))])}catch(_){}
+  ks.forEach(k=>lsSet(k,null));
+}
+let leaving=false;
+async function leave(scope,why){
+  if(leaving)return;leaving=true;
+  if(document.activeElement)document.activeElement.blur();
+  await new Promise(r=>setTimeout(r,750));for(let k=0;k<40&&PEND;k++)await new Promise(r=>setTimeout(r,200));
+  let bad=null;try{const r=await Promise.race([sb.auth.signOut({scope}),new Promise(r=>setTimeout(()=>r({error:{message:'no reply'}}),6000))]);bad=r&&r.error}catch(e){bad=e}
+  if(bad&&scope==='global'){leaving=false;return status("Couldn't sign out your other devices. Check your connection and try again.")}
+  try{Object.keys(localStorage).filter(k=>/^sb-.+-auth-token/.test(k)).forEach(k=>lsSet(k,null));if(why)sessionStorage.setItem('wl_why',why)}catch(_){}
+  location.reload();
+}
+let lastUse=Date.now();
+if(PC){
+  const idle=()=>{if(me.id&&Date.now()-lastUse>IDLE){$('lock').classList.remove('on');showLogin('Signing out…');$('lg_btn').disabled=true;leave('local','You were signed out after 15 minutes without use.')}};
+  const used=()=>{if(Date.now()-lastUse>IDLE)idle();else lastUse=Date.now()};
+  ['pointerdown','keydown','wheel','touchstart'].forEach(k=>addEventListener(k,used,{passive:true,capture:true}));
+  setInterval(idle,15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)idle()});
+  addEventListener('pageshow',e=>{if(e.persisted&&me.id)location.reload()});
+}
 async function bioOk(){try{return !!(window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable())}catch(_){return false}}
 function lockLabel(){$('lockBtn').textContent='Fingerprint lock: '+(lsGet(LK)?'on':'off')}
 async function unlock(){
@@ -2266,7 +2302,7 @@ async function unlock(){
 }
 function lockNow(){if(!lsGet(LK))return;$('lock').classList.add('on');setTimeout(unlock,300)}
 $('lockGo').addEventListener('click',unlock);
-$('lockPw').addEventListener('click',async()=>{try{await sb.auth.signOut()}catch(_){}location.reload()});
+$('lockPw').addEventListener('click',()=>leave('local'));
 let lockArm=0;
 $('lockBtn').addEventListener('click',async()=>{
   const b=$('lockBtn');
@@ -2305,12 +2341,14 @@ $('loginForm').addEventListener('submit',async e=>{
   b.disabled=false;if(error){$('loginMsg').textContent='Sign-in failed: '+error.message;return}
   $('lg_pw').value='';startData(data.user.id);afterSignIn(data.user,false);
 });
-$('signOut').addEventListener('click',async()=>{await sb.auth.signOut();location.reload()});
+$('signOut').addEventListener('click',()=>{status('Signing out…');leave('local')});
+let outArm=0;$('outAll').addEventListener('click',()=>{const b=$('outAll');if(Date.now()-outArm>4000){outArm=Date.now();b.textContent='Tap again to sign out every device';setTimeout(()=>{b.textContent='Sign out on all devices'},4000);return}closePeople();status('Signing out every device…');leave('global')});
 (async()=>{
   if(!window.supabase||!CFG.url||/YOUR_/.test(CFG.url+CFG.anonKey)){status('Setup needed: add your Supabase URL and key to config.js.');showLogin('Setup needed: add your Supabase project URL and anon key to config.js, then reload.');$('lg_btn').disabled=true;return}
-  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true}});
+  if(PC){$('pcNote').hidden=false;await dropSaved();takeOver()}
+  sb=window.supabase.createClient(CFG.url,CFG.anonKey,{auth:{persistSession:true,autoRefreshToken:true,...(PC?{storage:memStore}:{})}});
   const{data:{session}}=await sb.auth.getSession();
-  if(session){startData(session.user.id);afterSignIn(session.user,true)}else{status('Sign in to see your ledger.');showLogin()}
+  if(session){startData(session.user.id);afterSignIn(session.user,true)}else{let y='';try{y=sessionStorage.getItem('wl_why')||'';sessionStorage.removeItem('wl_why')}catch(_){}status('Sign in to see your ledger.');showLogin(y)}
 })();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
